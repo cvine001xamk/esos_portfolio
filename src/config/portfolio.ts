@@ -6,33 +6,63 @@ import type { PortfolioHolding } from "@/types/portfolio";
  */
 export const portfolio: PortfolioHolding[] = [
   {
+    symbol: "AKTIA",
+    name: "Aktia",
+    quantity: 850,
+    currency: "EUR",
+  },
+  {
+    symbol: "MANTA",
+    name: "Mandatum",
+    quantity: 500,
+    currency: "EUR",
+  },
+  {
     symbol: "NOKIA",
     name: "Nokia",
-    quantity: 100,
+    quantity: 1000,
     currency: "EUR",
   },
   {
-    symbol: "NESTE",
-    name: "Neste",
-    quantity: 50,
+    symbol: "TYRES",
+    name: "Nokian Renkaat",
+    quantity: 200,
     currency: "EUR",
   },
   {
-    symbol: "KNEBV",
-    name: "KONE",
-    quantity: 20,
+    symbol: "NDA FI",
+    name: "Nordea",
+    quantity: 300,
     currency: "EUR",
   },
   {
     symbol: "SAMPO",
     name: "Sampo",
-    quantity: 35,
+    quantity: 1300,
+    currency: "EUR",
+  },
+  {
+    symbol: "TELIA1",
+    name: "Telia",
+    quantity: 1500,
     currency: "EUR",
   },
   {
     symbol: "UPM",
     name: "UPM-Kymmene",
-    quantity: 40,
+    quantity: 400,
+    currency: "EUR",
+  },
+  {
+    symbol: "VALMT",
+    name: "Valmet",
+    quantity: 400,
+    currency: "EUR",
+  },
+  {
+    symbol: "WISA",
+    name: "WISA Group",
+    quantity: 400,
     currency: "EUR",
   },
 ];
