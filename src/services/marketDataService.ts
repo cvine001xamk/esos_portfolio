@@ -24,8 +24,10 @@ interface YahooChartMeta {
 const YAHOO_BASE_URL = "https://query1.finance.yahoo.com/v8/finance/chart";
 const REQUEST_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS = Number(process.env.MARKET_DATA_CACHE_TTL_SECONDS ?? 60) * 1000;
+const YEARLY_BASE_TTL_MS = 6 * 60 * 60 * 1000;
 
 let cachedResult: { data: MarketDataResult; cachedAt: number } | null = null;
+const yearlyBaseCache = new Map<string, { price: number | null; cachedAt: number }>();
 
 function toYahooSymbol(symbol: string): string {
   if (symbol.startsWith("^") || symbol.includes(".")) return symbol;
@@ -56,9 +58,13 @@ function getHelsinkiMarketStatus(): MarketStatus {
   }
 }
 
-async function fetchYahooChartMeta(yahooSymbol: string): Promise<YahooChartMeta | null> {
+async function fetchYahooChartMeta(
+  yahooSymbol: string,
+  range: "1d" | "1y" = "1d",
+  interval: "1d" | "1mo" = "1d"
+): Promise<YahooChartMeta | null> {
   try {
-    const url = `${YAHOO_BASE_URL}/${encodeURIComponent(yahooSymbol)}?interval=1d&range=1d`;
+    const url = `${YAHOO_BASE_URL}/${encodeURIComponent(yahooSymbol)}?interval=${interval}&range=${range}`;
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0" },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -74,17 +80,34 @@ async function fetchYahooChartMeta(yahooSymbol: string): Promise<YahooChartMeta 
   }
 }
 
-function computeDailyChangePercent(price: number | null, prevClose: number | null): number | null {
+async function getYearlyBasePrice(yahooSymbol: string): Promise<number | null> {
+  const now = Date.now();
+  const cached = yearlyBaseCache.get(yahooSymbol);
+  if (cached && now - cached.cachedAt < YEARLY_BASE_TTL_MS) {
+    return cached.price;
+  }
+  const meta = await fetchYahooChartMeta(yahooSymbol, "1y", "1mo");
+  const basePrice =
+    typeof meta?.chartPreviousClose === "number" &&
+    Number.isFinite(meta.chartPreviousClose) &&
+    meta.chartPreviousClose > 0
+      ? meta.chartPreviousClose
+      : null;
+  yearlyBaseCache.set(yahooSymbol, { price: basePrice, cachedAt: now });
+  return basePrice;
+}
+
+function computePercentChange(current: number | null, base: number | null): number | null {
   if (
-    price === null ||
-    prevClose === null ||
-    !Number.isFinite(price) ||
-    !Number.isFinite(prevClose) ||
-    prevClose <= 0
+    current === null ||
+    base === null ||
+    !Number.isFinite(current) ||
+    !Number.isFinite(base) ||
+    base <= 0
   ) {
     return null;
   }
-  return ((price - prevClose) / prevClose) * 100;
+  return ((current - base) / base) * 100;
 }
 
 class YahooFinanceMarketDataProvider implements MarketDataProvider {
@@ -99,9 +122,10 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
     const nowIso = new Date(nowMs).toISOString();
     const marketStatus = getHelsinkiMarketStatus();
 
-    const [indexMeta, ...holdingMetas] = await Promise.all([
+    const [indexMeta, holdingMetas, yearlyBases] = await Promise.all([
       fetchYahooChartMeta("^OMXHPI"),
-      ...holdings.map((h) => fetchYahooChartMeta(toYahooSymbol(h.symbol))),
+      Promise.all(holdings.map((h) => fetchYahooChartMeta(toYahooSymbol(h.symbol)))),
+      Promise.all(holdings.map((h) => getYearlyBasePrice(toYahooSymbol(h.symbol)))),
     ]);
 
     const quotes: Record<string, StockQuote> = {};
@@ -109,6 +133,7 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
 
     holdings.forEach((holding, idx) => {
       const meta = holdingMetas[idx];
+      const yearBase = yearlyBases[idx];
       const price =
         typeof meta?.regularMarketPrice === "number" && Number.isFinite(meta.regularMarketPrice)
           ? meta.regularMarketPrice
@@ -129,7 +154,8 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
       quotes[holding.symbol] = {
         symbol: holding.symbol,
         price,
-        dailyChangePercent: computeDailyChangePercent(price, prevClose),
+        dailyChangePercent: computePercentChange(price, prevClose),
+        yearlyChangePercent: computePercentChange(price, yearBase),
         currency: meta?.currency ?? holding.currency,
         timestamp,
         classification: "delayed",
@@ -153,7 +179,7 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
       symbol: "OMXHPI",
       name: "OMX Helsinki All-Share Index (OMXHPI)",
       level: indexPrice,
-      dailyChangePercent: computeDailyChangePercent(indexPrice, indexPrevClose),
+      dailyChangePercent: computePercentChange(indexPrice, indexPrevClose),
       status: indexPrice !== null ? marketStatus : "unavailable",
       lastUpdated: indexMeta?.regularMarketTime
         ? new Date(indexMeta.regularMarketTime * 1000).toISOString()

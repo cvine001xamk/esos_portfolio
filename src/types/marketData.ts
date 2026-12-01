@@ -4,9 +4,10 @@ export type MarketStatus = "open" | "closed" | "unavailable";
 
 export interface StockQuote {
   symbol: string;
-  /** Internal latest valid share price in EUR. Never rendered in the UI. */
+  /** Latest share price in quote currency. */
   price: number | null;
   dailyChangePercent: number | null;
+  yearlyChangePercent: number | null;
   currency: string;
   timestamp: string;
   classification: DataClassification;

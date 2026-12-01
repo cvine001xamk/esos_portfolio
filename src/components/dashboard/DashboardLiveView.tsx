@@ -7,7 +7,6 @@ import type { DividendSummary } from "@/types/dividends";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { MarketOverview } from "@/components/dashboard/MarketOverview";
 import { PortfolioAllocation } from "@/components/dashboard/PortfolioAllocation";
-import { HoldingsList } from "@/components/dashboard/HoldingsList";
 import { DividendOverview } from "@/components/dashboard/DividendOverview";
 
 export type FlashDirection = "up" | "down";
@@ -37,17 +36,17 @@ export function DashboardLiveView({
   const [classification, setClassification] = useState<DataClassification>(initialClassification);
   const [flashMap, setFlashMap] = useState<Record<string, FlashDirection>>({});
 
-  const prevChangesRef = useRef<Record<string, number | null>>({});
+  const prevValuesRef = useRef<Record<string, number | null>>({});
 
-  // Seed previous values on mount
+  // Seed previous values on mount (price for holdings, dailyChangePercent for index)
   useEffect(() => {
     const seed: Record<string, number | null> = {
       [initialIndex.symbol]: initialIndex.dailyChangePercent,
     };
     for (const h of initialAllocation.holdings) {
-      seed[h.symbol] = h.dailyChangePercent;
+      seed[h.symbol] = h.price;
     }
-    prevChangesRef.current = seed;
+    prevValuesRef.current = seed;
   }, [initialIndex, initialAllocation]);
 
   useEffect(() => {
@@ -72,7 +71,7 @@ export function DashboardLiveView({
         const nextPrev: Record<string, number | null> = {};
 
         // Compare index change
-        const prevIdx = prevChangesRef.current[payload.index.symbol];
+        const prevIdx = prevValuesRef.current[payload.index.symbol];
         const currIdx = payload.index.dailyChangePercent;
         nextPrev[payload.index.symbol] = currIdx;
         if (
@@ -83,10 +82,10 @@ export function DashboardLiveView({
           nextFlash[payload.index.symbol] = currIdx > prevIdx ? "up" : "down";
         }
 
-        // Compare each holding's daily change
+        // Compare each holding's stock price
         for (const h of payload.allocation.holdings) {
-          const prevVal = prevChangesRef.current[h.symbol];
-          const currVal = h.dailyChangePercent;
+          const prevVal = prevValuesRef.current[h.symbol];
+          const currVal = h.price;
           nextPrev[h.symbol] = currVal;
           if (
             typeof prevVal === "number" &&
@@ -97,7 +96,7 @@ export function DashboardLiveView({
           }
         }
 
-        prevChangesRef.current = nextPrev;
+        prevValuesRef.current = nextPrev;
         setIndex(payload.index);
         setAllocation(payload.allocation);
         setDividends(payload.dividends);
@@ -131,13 +130,10 @@ export function DashboardLiveView({
       {/* 1. Helsinki market overview */}
       <MarketOverview index={index} flash={flashMap[index.symbol]} />
 
-      {/* 2–4. Three-column non-scrollable desktop grid */}
+      {/* 2–3. Two-column non-scrollable desktop grid */}
       <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-4 lg:max-h-full lg:overflow-y-auto">
+        <div className="lg:col-span-8 lg:max-h-full lg:overflow-y-auto">
           <PortfolioAllocation allocation={allocation} flashMap={flashMap} />
-        </div>
-        <div className="lg:col-span-4 lg:max-h-full lg:overflow-y-auto">
-          <HoldingsList holdings={allocation.holdings} flashMap={flashMap} />
         </div>
         <div className="lg:col-span-4 lg:max-h-full lg:overflow-y-auto">
           <DividendOverview dividends={dividends} />

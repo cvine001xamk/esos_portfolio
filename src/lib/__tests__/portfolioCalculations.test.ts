@@ -16,9 +16,9 @@ const sampleHoldings: PortfolioHolding[] = [
 
 test("calculatePortfolioAllocation computes percentages summing to ~100% and sorts descending", () => {
   const quotes: Record<string, StockQuote> = {
-    NOKIA: { symbol: "NOKIA", price: 4.0, dailyChangePercent: 1.5, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" }, // 400
-    NESTE: { symbol: "NESTE", price: 20.0, dailyChangePercent: -0.8, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" }, // 1000
-    KNEBV: { symbol: "KNEBV", price: 30.0, dailyChangePercent: 0.4, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" }, // 600
+    NOKIA: { symbol: "NOKIA", price: 4.0, dailyChangePercent: 1.5, yearlyChangePercent: 10.0, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" }, // 400
+    NESTE: { symbol: "NESTE", price: 20.0, dailyChangePercent: -0.8, yearlyChangePercent: -5.0, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" }, // 1000
+    KNEBV: { symbol: "KNEBV", price: 30.0, dailyChangePercent: 0.4, yearlyChangePercent: 12.0, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" }, // 600
   };
   // Total = 2000 -> NESTE 50%, KNEBV 30%, NOKIA 20%
   const result = calculatePortfolioAllocation(sampleHoldings, quotes);
@@ -41,9 +41,9 @@ test("calculatePortfolioAllocation computes percentages summing to ~100% and sor
 
 test("calculatePortfolioAllocation does not treat missing prices as zero", () => {
   const quotes: Record<string, StockQuote> = {
-    NOKIA: { symbol: "NOKIA", price: 4.0, dailyChangePercent: 1.0, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" },
-    NESTE: { symbol: "NESTE", price: null, dailyChangePercent: null, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative", error: "Unavailable" },
-    KNEBV: { symbol: "KNEBV", price: 30.0, dailyChangePercent: 0.2, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" },
+    NOKIA: { symbol: "NOKIA", price: 4.0, dailyChangePercent: 1.0, yearlyChangePercent: 10.0, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" },
+    NESTE: { symbol: "NESTE", price: null, dailyChangePercent: null, yearlyChangePercent: null, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative", error: "Unavailable" },
+    KNEBV: { symbol: "KNEBV", price: 30.0, dailyChangePercent: 0.2, yearlyChangePercent: 5.0, currency: "EUR", timestamp: "2026-11-27T10:00:00Z", classification: "illustrative" },
   };
 
   const result = calculatePortfolioAllocation(sampleHoldings, quotes);

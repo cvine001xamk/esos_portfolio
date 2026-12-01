@@ -56,8 +56,11 @@ export function calculatePortfolioAllocation(
     return {
       symbol: holding.symbol,
       name: holding.name,
+      price: hasMissingPrice ? null : quote?.price ?? null,
+      currency: quote?.currency ?? holding.currency,
       allocationPercent,
       dailyChangePercent: quote?.dailyChangePercent ?? null,
+      yearlyChangePercent: quote?.yearlyChangePercent ?? null,
       hasMissingPrice,
     };
   });
