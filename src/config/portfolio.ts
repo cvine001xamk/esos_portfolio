@@ -30,7 +30,7 @@ export const portfolio: PortfolioHolding[] = [
     currency: "EUR",
   },
   {
-    symbol: "NDA FI",
+    symbol: "NDA-FI",
     name: "Nordea",
     quantity: 300,
     currency: "EUR",
