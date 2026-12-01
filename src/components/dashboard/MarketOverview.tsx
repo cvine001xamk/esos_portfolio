@@ -31,17 +31,19 @@ export function MarketOverview({ index }: MarketOverviewProps) {
       : "text-slate-800 bg-slate-100 border-slate-200";
 
   return (
-    <Card>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <Card className="p-4 sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-            Helsinki Market
-          </p>
-          <h2 className="mt-1 text-2xl font-bold text-slate-900">{index.name}</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            {STATUS_LABELS[index.status]} · {CLASSIFICATION_LABELS[index.classification]} · Updated{" "}
-            {formatTimestamp(index.lastUpdated)}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Helsinki Market
+            </span>
+            <span className="text-sm text-slate-600">
+              · {STATUS_LABELS[index.status]} · {CLASSIFICATION_LABELS[index.classification]} · Updated{" "}
+              {formatTimestamp(index.lastUpdated)}
+            </span>
+          </div>
+          <h2 className="mt-0.5 text-xl font-bold text-slate-900 sm:text-2xl">{index.name}</h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
@@ -51,7 +53,7 @@ export function MarketOverview({ index }: MarketOverviewProps) {
             </span>
           )}
           <span
-            className={`inline-flex items-center rounded-xl border px-3.5 py-1.5 text-lg font-semibold tabular-nums ${changeColor}`}
+            className={`inline-flex items-center rounded-xl border px-3 py-1 text-base font-semibold tabular-nums ${changeColor}`}
           >
             {formatSignedPercent(index.dailyChangePercent)}
           </span>
@@ -59,7 +61,7 @@ export function MarketOverview({ index }: MarketOverviewProps) {
       </div>
 
       {index.note && (
-        <p className="mt-4 rounded-xl bg-slate-100 px-4 py-2.5 text-sm text-slate-700">
+        <p className="mt-2.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs text-slate-700 sm:text-sm">
           {index.note}
         </p>
       )}

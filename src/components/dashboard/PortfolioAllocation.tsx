@@ -23,18 +23,18 @@ export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
   );
 
   return (
-    <Card className="border-slate-300">
-      <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+    <Card className="flex flex-col border-slate-300 p-5 sm:p-6">
+      <div className="mb-4 flex flex-col gap-0.5">
+        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
           Portfolio Allocation
         </h2>
         <span className="text-sm text-slate-600">
-          Sorted from largest to smallest share
+          Largest to smallest share
         </span>
       </div>
 
       {allocation.hasIncompleteData && (
-        <div className="mb-5">
+        <div className="mb-4">
           <ErrorMessage
             title="Some price data is missing"
             message="Holdings without a valid current price are excluded from the allocation bar so percentages are not distorted."
@@ -43,7 +43,7 @@ export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
       )}
 
       {allocation.isCachedOrDelayed && (
-        <p className="mb-4 text-sm font-medium text-slate-700">
+        <p className="mb-3 text-sm font-medium text-slate-700">
           Note: Allocation percentages are based on cached or delayed market data.
         </p>
       )}
@@ -51,7 +51,7 @@ export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
       {/* Horizontal Allocation Bar */}
       {validHoldings.length > 0 && (
         <div
-          className="mb-6 flex h-8 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+          className="mb-4 flex h-7 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
           role="img"
           aria-label="Horizontal bar showing portfolio allocation percentages across holdings"
         >
@@ -80,21 +80,21 @@ export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
           return (
             <li
               key={holding.symbol}
-              className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-1"
+              className="flex items-center justify-between gap-2 py-2.5 first:pt-1 last:pb-1"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <span
-                  className={`h-4 w-4 flex-shrink-0 rounded-sm ${holding.hasMissingPrice ? "bg-slate-300" : colorClass}`}
+                  className={`h-3.5 w-3.5 flex-shrink-0 rounded-sm ${holding.hasMissingPrice ? "bg-slate-300" : colorClass}`}
                   aria-hidden="true"
                 />
-                <span className="text-lg font-semibold text-slate-900">
+                <span className="truncate text-base font-semibold text-slate-900">
                   {holding.name}
                 </span>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex flex-shrink-0 items-center gap-3">
                 <span
-                  className={`text-base font-medium tabular-nums ${
+                  className={`text-sm font-medium tabular-nums ${
                     isPositive
                       ? "text-emerald-800"
                       : isNegative
@@ -104,7 +104,7 @@ export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
                 >
                   {formatSignedPercent(holding.dailyChangePercent)}
                 </span>
-                <span className="min-w-[4.5rem] text-right text-xl font-bold tabular-nums text-slate-900">
+                <span className="min-w-[3.75rem] text-right text-lg font-bold tabular-nums text-slate-900">
                   {holding.hasMissingPrice ? "Unavailable" : formatPercent(holding.allocationPercent)}
                 </span>
               </div>

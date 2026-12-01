@@ -12,11 +12,11 @@ interface HoldingsListProps {
  */
 export function HoldingsList({ holdings }: HoldingsListProps) {
   return (
-    <Card>
+    <Card className="flex flex-col p-5 sm:p-6">
       <div className="mb-4">
-        <h2 className="text-2xl font-bold text-slate-900">Your Holdings</h2>
-        <p className="mt-1 text-base text-slate-600">
-          Share of your portfolio and today&apos;s movement
+        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Your Holdings</h2>
+        <p className="text-sm text-slate-600">
+          Share of portfolio &amp; today&apos;s movement
         </p>
       </div>
 
@@ -34,33 +34,23 @@ export function HoldingsList({ holdings }: HoldingsListProps) {
           return (
             <li
               key={holding.symbol}
-              className="flex flex-col justify-between gap-2 py-4 first:pt-1 last:pb-1 sm:flex-row sm:items-center"
+              className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-1"
             >
-              <div>
-                <p className="text-xl font-semibold text-slate-900">{holding.name}</p>
-                <p className="text-sm font-medium text-slate-500">{holding.symbol}</p>
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold text-slate-900">{holding.name}</p>
+                <p className="text-xs font-medium text-slate-500">{holding.symbol}</p>
               </div>
 
-              <div className="flex items-center justify-between gap-4 sm:justify-end">
-                <div className="text-left sm:text-right">
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                    Allocation
-                  </p>
-                  <p className="text-xl font-bold tabular-nums text-slate-900">
-                    {holding.hasMissingPrice ? "Unavailable" : formatPercent(holding.allocationPercent)}
-                  </p>
-                </div>
+              <div className="flex flex-shrink-0 items-center gap-3">
+                <span className="text-lg font-bold tabular-nums text-slate-900">
+                  {holding.hasMissingPrice ? "Unavailable" : formatPercent(holding.allocationPercent)}
+                </span>
 
-                <div className="text-right">
-                  <p className="mb-0.5 text-xs font-medium uppercase tracking-wide text-slate-500">
-                    Today
-                  </p>
-                  <span
-                    className={`inline-block min-w-[5.5rem] rounded-lg border px-3 py-1 text-center text-base font-semibold tabular-nums ${badgeStyle}`}
-                  >
-                    {formatSignedPercent(holding.dailyChangePercent)}
-                  </span>
-                </div>
+                <span
+                  className={`inline-block min-w-[4.75rem] rounded-lg border px-2.5 py-1 text-center text-sm font-semibold tabular-nums ${badgeStyle}`}
+                >
+                  {formatSignedPercent(holding.dailyChangePercent)}
+                </span>
               </div>
             </li>
           );

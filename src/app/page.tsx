@@ -19,7 +19,7 @@ export default async function DashboardPage() {
   const allocation = calculatePortfolioAllocation(portfolio, marketData.quotes);
 
   return (
-    <main className="space-y-6">
+    <main className="flex flex-col gap-4 lg:h-[calc(100vh-2.5rem)] lg:overflow-hidden">
       <DashboardHeader
         lastUpdated={marketData.fetchedAt}
         classification={marketData.classification}
@@ -28,14 +28,18 @@ export default async function DashboardPage() {
       {/* 1. Helsinki market overview */}
       <MarketOverview index={marketData.index} />
 
-      {/* 2. Portfolio allocation (primary emphasis) */}
-      <PortfolioAllocation allocation={allocation} />
-
-      {/* 3. Individual holdings */}
-      <HoldingsList holdings={allocation.holdings} />
-
-      {/* 4. Dividends */}
-      <DividendOverview dividends={dividends} />
+      {/* 2–4. Three-column non-scrollable desktop grid */}
+      <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-4 lg:max-h-full lg:overflow-y-auto">
+          <PortfolioAllocation allocation={allocation} />
+        </div>
+        <div className="lg:col-span-4 lg:max-h-full lg:overflow-y-auto">
+          <HoldingsList holdings={allocation.holdings} />
+        </div>
+        <div className="lg:col-span-4 lg:max-h-full lg:overflow-y-auto">
+          <DividendOverview dividends={dividends} />
+        </div>
+      </div>
     </main>
   );
 }
