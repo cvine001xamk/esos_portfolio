@@ -44,7 +44,7 @@ export function PortfolioAllocation({
     <Card className="flex h-full flex-col border-slate-300 p-4 sm:p-5">
       <div className="mb-2.5 flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-          Osakesalkun jakauma ja hintatiedot
+          Jakauma ja hintatiedot
         </h2>
         <span className="text-xs text-slate-500">Suuruusjärjestyksessä</span>
       </div>
@@ -73,11 +73,11 @@ export function PortfolioAllocation({
 
       {/* Column Headers (desktop) */}
       <div className="hidden grid-cols-12 items-center gap-2 border-b border-slate-200 pb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid">
-        <div className="col-span-4">Company</div>
-        <div className="col-span-2 text-right">Price</div>
-        <div className="col-span-2 text-right">Today</div>
-        <div className="col-span-2 text-right">1 Year</div>
-        <div className="col-span-2 text-right">Share</div>
+        <div className="col-span-4">Yhtiö</div>
+        <div className="col-span-2 text-right">Kurssi</div>
+        <div className="col-span-2 text-right">Tänään</div>
+        <div className="col-span-2 text-right">1v</div>
+        <div className="col-span-2 text-right">Osuus salkusta</div>
       </div>
 
       {/* Compact single-line rows so 10+ holdings fit on desktop without scrolling */}
