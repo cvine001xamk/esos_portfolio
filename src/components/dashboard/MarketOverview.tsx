@@ -49,9 +49,7 @@ export function MarketOverview({ benchmarks, flashMap }: MarketOverviewProps) {
                 <span className="text-lg font-bold uppercase tracking-wide text-slate-600 lg:text-2xl">
                   {item.label}
                 </span>
-                <span
-                  className={`text-lg font-bold tabular-nums lg:text-2xl ${changeColor}`}
-                >
+                <span className={`text-lg font-bold tabular-nums lg:text-2xl ${changeColor}`}>
                   {formatSignedPercent(item.dailyChangePercent)}
                 </span>
               </div>

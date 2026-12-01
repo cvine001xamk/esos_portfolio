@@ -115,7 +115,7 @@ export function PortfolioAllocation({
               {/* Stock Price (flashes green/red on change) */}
               <div className="text-left sm:col-span-2 sm:text-right">
                 <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
-                  Price:
+                  Kurssi:
                 </span>
                 <span
                   className={`inline-block rounded px-1.5 py-0.5 text-sm font-semibold tabular-nums transition-colors duration-700 sm:text-base ${priceFlashClass}`}
@@ -129,7 +129,7 @@ export function PortfolioAllocation({
               {/* Today % */}
               <div className="text-right sm:col-span-2">
                 <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
-                  Today:
+                  Tänään:
                 </span>
                 <span
                   className={`text-sm font-semibold tabular-nums sm:text-base ${changeTextColor(holding.dailyChangePercent)}`}
@@ -141,7 +141,7 @@ export function PortfolioAllocation({
               {/* 1Y % */}
               <div className="text-left sm:col-span-2 sm:text-right">
                 <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
-                  1Y:
+                  1v:
                 </span>
                 <span
                   className={`text-sm font-semibold tabular-nums sm:text-base ${changeTextColor(holding.yearlyChangePercent)}`}
@@ -153,7 +153,7 @@ export function PortfolioAllocation({
               {/* Allocation % */}
               <div className="text-right sm:col-span-2">
                 <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
-                  Share:
+                  Osuus salkusta:
                 </span>
                 <span className="text-base font-bold tabular-nums text-slate-900">
                   {holding.hasMissingPrice
