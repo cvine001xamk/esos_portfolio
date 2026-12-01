@@ -4,6 +4,7 @@ import { formatIndexLevel, formatSignedPercent, formatTimestamp } from "@/lib/fo
 
 interface MarketOverviewProps {
   index: MarketIndexOverview;
+  flash?: "up" | "down";
 }
 
 const STATUS_LABELS: Record<MarketStatus, string> = {
@@ -20,15 +21,20 @@ const CLASSIFICATION_LABELS: Record<DataClassification, string> = {
   illustrative: "Illustrative",
 };
 
-export function MarketOverview({ index }: MarketOverviewProps) {
+export function MarketOverview({ index, flash }: MarketOverviewProps) {
   const isPositive = (index.dailyChangePercent ?? 0) > 0;
   const isNegative = (index.dailyChangePercent ?? 0) < 0;
 
-  const changeColor = isPositive
-    ? "text-emerald-800 bg-emerald-50 border-emerald-200"
-    : isNegative
-      ? "text-rose-800 bg-rose-50 border-rose-200"
-      : "text-slate-800 bg-slate-100 border-slate-200";
+  const flashBg =
+    flash === "up"
+      ? "bg-emerald-200 border-emerald-400 text-emerald-950"
+      : flash === "down"
+        ? "bg-rose-200 border-rose-400 text-rose-950"
+        : isPositive
+          ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+          : isNegative
+            ? "text-rose-800 bg-rose-50 border-rose-200"
+            : "text-slate-800 bg-slate-100 border-slate-200";
 
   return (
     <Card className="p-4 sm:p-5">
@@ -53,7 +59,7 @@ export function MarketOverview({ index }: MarketOverviewProps) {
             </span>
           )}
           <span
-            className={`inline-flex items-center rounded-xl border px-3 py-1 text-base font-semibold tabular-nums ${changeColor}`}
+            className={`inline-flex items-center rounded-xl border px-3 py-1 text-base font-semibold tabular-nums transition-colors duration-700 ${flashBg}`}
           >
             {formatSignedPercent(index.dailyChangePercent)}
           </span>

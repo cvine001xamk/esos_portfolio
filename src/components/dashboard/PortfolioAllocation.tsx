@@ -5,6 +5,7 @@ import { formatPercent, formatSignedPercent } from "@/lib/formatters";
 
 interface PortfolioAllocationProps {
   allocation: PortfolioAllocationSummary;
+  flashMap?: Record<string, "up" | "down">;
 }
 
 // Restrained, high-contrast, colorblind-friendly palette
@@ -17,7 +18,7 @@ const BAR_COLORS = [
   "bg-stone-500",
 ];
 
-export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
+export function PortfolioAllocation({ allocation, flashMap }: PortfolioAllocationProps) {
   const validHoldings = allocation.holdings.filter(
     (h) => h.allocationPercent !== null && h.allocationPercent > 0
   );
@@ -94,12 +95,16 @@ export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
 
               <div className="flex flex-shrink-0 items-center gap-3">
                 <span
-                  className={`text-sm font-medium tabular-nums ${
-                    isPositive
-                      ? "text-emerald-800"
-                      : isNegative
-                        ? "text-rose-800"
-                        : "text-slate-600"
+                  className={`rounded-md px-1.5 py-0.5 text-sm font-medium tabular-nums transition-colors duration-700 ${
+                    flashMap?.[holding.symbol] === "up"
+                      ? "bg-emerald-200 text-emerald-950"
+                      : flashMap?.[holding.symbol] === "down"
+                        ? "bg-rose-200 text-rose-950"
+                        : isPositive
+                          ? "text-emerald-800"
+                          : isNegative
+                            ? "text-rose-800"
+                            : "text-slate-600"
                   }`}
                 >
                   {formatSignedPercent(holding.dailyChangePercent)}

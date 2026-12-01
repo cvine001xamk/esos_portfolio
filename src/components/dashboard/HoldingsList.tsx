@@ -4,13 +4,14 @@ import { formatPercent, formatSignedPercent } from "@/lib/formatters";
 
 interface HoldingsListProps {
   holdings: HoldingAllocation[];
+  flashMap?: Record<string, "up" | "down">;
 }
 
 /**
  * Simple, uncluttered list of holdings.
  * Displays ONLY: company name (with ticker as secondary text), allocation %, and today's % change.
  */
-export function HoldingsList({ holdings }: HoldingsListProps) {
+export function HoldingsList({ holdings, flashMap }: HoldingsListProps) {
   return (
     <Card className="flex flex-col p-5 sm:p-6">
       <div className="mb-4">
@@ -25,11 +26,17 @@ export function HoldingsList({ holdings }: HoldingsListProps) {
           const isPositive = (holding.dailyChangePercent ?? 0) > 0;
           const isNegative = (holding.dailyChangePercent ?? 0) < 0;
 
-          const badgeStyle = isPositive
-            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-            : isNegative
-              ? "bg-rose-50 text-rose-800 border-rose-200"
-              : "bg-slate-100 text-slate-800 border-slate-200";
+          const flash = flashMap?.[holding.symbol];
+          const badgeStyle =
+            flash === "up"
+              ? "bg-emerald-200 text-emerald-950 border-emerald-400"
+              : flash === "down"
+                ? "bg-rose-200 text-rose-950 border-rose-400"
+                : isPositive
+                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  : isNegative
+                    ? "bg-rose-50 text-rose-800 border-rose-200"
+                    : "bg-slate-100 text-slate-800 border-slate-200";
 
           return (
             <li
@@ -47,7 +54,7 @@ export function HoldingsList({ holdings }: HoldingsListProps) {
                 </span>
 
                 <span
-                  className={`inline-block min-w-[4.75rem] rounded-lg border px-2.5 py-1 text-center text-sm font-semibold tabular-nums ${badgeStyle}`}
+                  className={`inline-block min-w-[4.75rem] rounded-lg border px-2.5 py-1 text-center text-sm font-semibold tabular-nums transition-colors duration-700 ${badgeStyle}`}
                 >
                   {formatSignedPercent(holding.dailyChangePercent)}
                 </span>
