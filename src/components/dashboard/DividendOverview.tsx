@@ -27,8 +27,10 @@ const STATUS_BADGE: Record<DividendStatus, { label: string; style: string }> = {
 
 export function DividendOverview({ dividends }: DividendOverviewProps) {
   return (
-    <Card className="flex flex-col p-4 sm:p-5">
-      <h2 className="mb-3 text-lg font-bold text-slate-900 sm:text-xl">Dividends</h2>
+    <Card className="flex h-full flex-col p-4 sm:p-5">
+      <h2 className="mb-3 text-lg font-bold text-slate-900 sm:text-xl">
+        Osingot
+      </h2>
 
       {/* B. Estimated Annual Dividend Income */}
       <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
@@ -37,8 +39,12 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
             Est. Annual Gross
           </p>
           <p className="text-2xl font-bold tabular-nums text-slate-900">
-            {dividends.hasReliableEstimate && dividends.totalEstimatedAnnualGross !== null
-              ? formatCurrencyAmount(dividends.totalEstimatedAnnualGross, dividends.currency)
+            {dividends.hasReliableEstimate &&
+            dividends.totalEstimatedAnnualGross !== null
+              ? formatCurrencyAmount(
+                  dividends.totalEstimatedAnnualGross,
+                  dividends.currency,
+                )
               : "Unavailable"}
           </p>
         </div>
@@ -84,8 +90,14 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
 
                 <div className="flex-shrink-0 text-right">
                   <p className="text-base font-bold tabular-nums text-slate-900">
-                    {formatCurrencyAmount(record.amountPerShare, record.currency)}
-                    <span className="text-xs font-normal text-slate-600"> / osake</span>
+                    {formatCurrencyAmount(
+                      record.amountPerShare,
+                      record.currency,
+                    )}
+                    <span className="text-xs font-normal text-slate-600">
+                      {" "}
+                      / osake
+                    </span>
                   </p>
                 </div>
               </li>

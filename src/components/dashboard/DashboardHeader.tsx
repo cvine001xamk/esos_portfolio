@@ -15,15 +15,18 @@ const CLASSIFICATION_LABELS: Record<DataClassification, string> = {
   illustrative: "Esimerkkidata",
 };
 
-export function DashboardHeader({ lastUpdated, classification }: DashboardHeaderProps) {
+export function DashboardHeader({
+  lastUpdated,
+  classification,
+}: DashboardHeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
       <div className="flex items-baseline gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Portfolio Overview
+          Etelä-Savon Osakesäästäjät ry
         </h1>
         <span className="hidden text-sm text-slate-600 sm:inline">
-          Nasdaq Helsinki
+          Osakesalkku — Nasdaq Helsinki (OMXH)
         </span>
       </div>
 

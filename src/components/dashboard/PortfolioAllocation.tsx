@@ -32,20 +32,21 @@ function changeTextColor(val: number | null): string {
   return "text-slate-600";
 }
 
-export function PortfolioAllocation({ allocation, flashMap }: PortfolioAllocationProps) {
+export function PortfolioAllocation({
+  allocation,
+  flashMap,
+}: PortfolioAllocationProps) {
   const validHoldings = allocation.holdings.filter(
-    (h) => h.allocationPercent !== null && h.allocationPercent > 0
+    (h) => h.allocationPercent !== null && h.allocationPercent > 0,
   );
 
   return (
-    <Card className="flex flex-col border-slate-300 p-4 sm:p-5">
+    <Card className="flex h-full flex-col border-slate-300 p-4 sm:p-5">
       <div className="mb-2.5 flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-          Portfolio &amp; Holdings
+          Osakesalkun jakauma ja hintatiedot
         </h2>
-        <span className="text-xs text-slate-500">
-          Sorted by share
-        </span>
+        <span className="text-xs text-slate-500">Suuruusjärjestyksessä</span>
       </div>
 
       {/* Horizontal Allocation Bar */}
@@ -113,7 +114,9 @@ export function PortfolioAllocation({ allocation, flashMap }: PortfolioAllocatio
 
               {/* Stock Price (flashes green/red on change) */}
               <div className="text-left sm:col-span-2 sm:text-right">
-                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">Price:</span>
+                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
+                  Price:
+                </span>
                 <span
                   className={`inline-block rounded px-1.5 py-0.5 text-sm font-semibold tabular-nums transition-colors duration-700 sm:text-base ${priceFlashClass}`}
                 >
@@ -125,7 +128,9 @@ export function PortfolioAllocation({ allocation, flashMap }: PortfolioAllocatio
 
               {/* Today % */}
               <div className="text-right sm:col-span-2">
-                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">Today:</span>
+                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
+                  Today:
+                </span>
                 <span
                   className={`text-sm font-semibold tabular-nums sm:text-base ${changeTextColor(holding.dailyChangePercent)}`}
                 >
@@ -135,7 +140,9 @@ export function PortfolioAllocation({ allocation, flashMap }: PortfolioAllocatio
 
               {/* 1Y % */}
               <div className="text-left sm:col-span-2 sm:text-right">
-                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">1Y:</span>
+                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
+                  1Y:
+                </span>
                 <span
                   className={`text-sm font-semibold tabular-nums sm:text-base ${changeTextColor(holding.yearlyChangePercent)}`}
                 >
@@ -145,9 +152,13 @@ export function PortfolioAllocation({ allocation, flashMap }: PortfolioAllocatio
 
               {/* Allocation % */}
               <div className="text-right sm:col-span-2">
-                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">Share:</span>
+                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
+                  Share:
+                </span>
                 <span className="text-base font-bold tabular-nums text-slate-900">
-                  {holding.hasMissingPrice ? "—" : formatPercent(holding.allocationPercent)}
+                  {holding.hasMissingPrice
+                    ? "—"
+                    : formatPercent(holding.allocationPercent)}
                 </span>
               </div>
             </li>
