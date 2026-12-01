@@ -14,19 +14,17 @@ export interface StockQuote {
   error?: string;
 }
 
-export interface MarketIndexOverview {
+export interface MarketBenchmark {
   symbol: string;
-  name: string;
-  level: number | null;
+  label: string;
+  price: number | null;
   dailyChangePercent: number | null;
-  status: MarketStatus;
-  lastUpdated: string;
-  classification: DataClassification;
-  note?: string;
+  /** Currency code (e.g. "EUR", "USD") for commodities/crypto, or null for index points */
+  currency: string | null;
 }
 
 export interface MarketDataResult {
-  index: MarketIndexOverview;
+  benchmarks: MarketBenchmark[];
   quotes: Record<string, StockQuote>;
   fetchedAt: string;
   classification: DataClassification;

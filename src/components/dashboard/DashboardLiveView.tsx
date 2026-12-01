@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DataClassification, MarketIndexOverview } from "@/types/marketData";
+import type { DataClassification, MarketBenchmark } from "@/types/marketData";
 import type { PortfolioAllocationSummary } from "@/types/portfolio";
 import type { DividendSummary } from "@/types/dividends";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
@@ -12,42 +12,46 @@ import { DividendOverview } from "@/components/dashboard/DividendOverview";
 export type FlashDirection = "up" | "down";
 
 interface DashboardLiveViewProps {
-  initialIndex: MarketIndexOverview;
+  initialBenchmarks: MarketBenchmark[];
   initialAllocation: PortfolioAllocationSummary;
   initialDividends: DividendSummary;
   initialFetchedAt: string;
   initialClassification: DataClassification;
+  initialError: string | null;
 }
 
 const POLL_INTERVAL_MS = 60_000;
 const FLASH_DURATION_MS = 1_500;
 
 export function DashboardLiveView({
-  initialIndex,
+  initialBenchmarks,
   initialAllocation,
   initialDividends,
   initialFetchedAt,
   initialClassification,
+  initialError,
 }: DashboardLiveViewProps) {
-  const [index, setIndex] = useState<MarketIndexOverview>(initialIndex);
+  const [benchmarks, setBenchmarks] = useState<MarketBenchmark[]>(initialBenchmarks);
   const [allocation, setAllocation] = useState<PortfolioAllocationSummary>(initialAllocation);
   const [dividends, setDividends] = useState<DividendSummary>(initialDividends);
   const [fetchedAt, setFetchedAt] = useState<string>(initialFetchedAt);
   const [classification, setClassification] = useState<DataClassification>(initialClassification);
+  const [error, setError] = useState<string | null>(initialError);
   const [flashMap, setFlashMap] = useState<Record<string, FlashDirection>>({});
 
   const prevValuesRef = useRef<Record<string, number | null>>({});
 
-  // Seed previous values on mount (price for holdings, dailyChangePercent for index)
+  // Seed previous values on mount (price for benchmarks & holdings)
   useEffect(() => {
-    const seed: Record<string, number | null> = {
-      [initialIndex.symbol]: initialIndex.dailyChangePercent,
-    };
+    const seed: Record<string, number | null> = {};
+    for (const b of initialBenchmarks) {
+      seed[b.symbol] = b.price;
+    }
     for (const h of initialAllocation.holdings) {
       seed[h.symbol] = h.price;
     }
     prevValuesRef.current = seed;
-  }, [initialIndex, initialAllocation]);
+  }, [initialBenchmarks, initialAllocation]);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,11 +62,12 @@ export function DashboardLiveView({
         const res = await fetch("/api/portfolio", { cache: "no-store" });
         if (!res.ok || cancelled) return;
         const payload = (await res.json()) as {
-          index: MarketIndexOverview;
+          benchmarks: MarketBenchmark[];
           allocation: PortfolioAllocationSummary;
           dividends: DividendSummary;
           fetchedAt: string;
           classification: DataClassification;
+          error: string | null;
         };
 
         if (cancelled) return;
@@ -70,19 +75,19 @@ export function DashboardLiveView({
         const nextFlash: Record<string, FlashDirection> = {};
         const nextPrev: Record<string, number | null> = {};
 
-        // Compare index change
-        const prevIdx = prevValuesRef.current[payload.index.symbol];
-        const currIdx = payload.index.dailyChangePercent;
-        nextPrev[payload.index.symbol] = currIdx;
-        if (
-          typeof prevIdx === "number" &&
-          typeof currIdx === "number" &&
-          Math.abs(currIdx - prevIdx) > 0.0001
-        ) {
-          nextFlash[payload.index.symbol] = currIdx > prevIdx ? "up" : "down";
+        for (const b of payload.benchmarks) {
+          const prevVal = prevValuesRef.current[b.symbol];
+          const currVal = b.price;
+          nextPrev[b.symbol] = currVal;
+          if (
+            typeof prevVal === "number" &&
+            typeof currVal === "number" &&
+            Math.abs(currVal - prevVal) > 0.0001
+          ) {
+            nextFlash[b.symbol] = currVal > prevVal ? "up" : "down";
+          }
         }
 
-        // Compare each holding's stock price
         for (const h of payload.allocation.holdings) {
           const prevVal = prevValuesRef.current[h.symbol];
           const currVal = h.price;
@@ -97,11 +102,12 @@ export function DashboardLiveView({
         }
 
         prevValuesRef.current = nextPrev;
-        setIndex(payload.index);
+        setBenchmarks(payload.benchmarks);
         setAllocation(payload.allocation);
         setDividends(payload.dividends);
         setFetchedAt(payload.fetchedAt);
         setClassification(payload.classification);
+        setError(payload.error);
 
         if (Object.keys(nextFlash).length > 0) {
           setFlashMap(nextFlash);
@@ -123,19 +129,35 @@ export function DashboardLiveView({
     };
   }, []);
 
+  const alertMessage =
+    error ??
+    (allocation.hasIncompleteData
+      ? "Some holding prices are unavailable — excluded from allocation bar."
+      : null);
+
   return (
-    <main className="flex flex-col gap-4 lg:h-[calc(100vh-2.5rem)] lg:overflow-hidden">
+    <main className="flex flex-col gap-3 lg:h-[calc(100vh-2rem)] lg:overflow-hidden">
+      {/* Minimal view-wide red alert strip on top only when an alert exists */}
+      {alertMessage && (
+        <div
+          role="alert"
+          className="w-full rounded-lg bg-rose-600 px-3 py-1 text-center text-xs font-medium text-white"
+        >
+          {alertMessage}
+        </div>
+      )}
+
       <DashboardHeader lastUpdated={fetchedAt} classification={classification} />
 
-      {/* 1. Helsinki market overview */}
-      <MarketOverview index={index} flash={flashMap[index.symbol]} />
+      {/* 1. Wide 5-item market strip (OMXH, DAX, S&P 500, Gold, Bitcoin) */}
+      <MarketOverview benchmarks={benchmarks} flashMap={flashMap} />
 
       {/* 2–3. Two-column non-scrollable desktop grid */}
-      <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-8 lg:max-h-full lg:overflow-y-auto">
+      <div className="grid grid-cols-1 gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:items-stretch">
+        <div className="lg:col-span-8">
           <PortfolioAllocation allocation={allocation} flashMap={flashMap} />
         </div>
-        <div className="lg:col-span-4 lg:max-h-full lg:overflow-y-auto">
+        <div className="lg:col-span-4">
           <DividendOverview dividends={dividends} />
         </div>
       </div>

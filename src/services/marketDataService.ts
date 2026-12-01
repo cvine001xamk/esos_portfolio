@@ -1,8 +1,7 @@
 import type {
   DataClassification,
+  MarketBenchmark,
   MarketDataResult,
-  MarketIndexOverview,
-  MarketStatus,
   StockQuote,
 } from "@/types/marketData";
 import type { PortfolioHolding } from "@/types/portfolio";
@@ -18,7 +17,6 @@ interface YahooChartMeta {
   previousClose?: number;
   currency?: string;
   regularMarketTime?: number;
-  exchangeDataDelayedBy?: number;
 }
 
 const YAHOO_BASE_URL = "https://query1.finance.yahoo.com/v8/finance/chart";
@@ -29,33 +27,17 @@ const YEARLY_BASE_TTL_MS = 6 * 60 * 60 * 1000;
 let cachedResult: { data: MarketDataResult; cachedAt: number } | null = null;
 const yearlyBaseCache = new Map<string, { price: number | null; cachedAt: number }>();
 
+const BENCHMARK_CONFIG: Array<{ symbol: string; label: string; currency: string | null }> = [
+  { symbol: "^OMXHPI", label: "OMXH", currency: null },
+  { symbol: "^GDAXI", label: "DAX", currency: null },
+  { symbol: "^GSPC", label: "S&P 500", currency: null },
+  { symbol: "GC=F", label: "Gold", currency: "USD" },
+  { symbol: "BTC-EUR", label: "Bitcoin", currency: "EUR" },
+];
+
 function toYahooSymbol(symbol: string): string {
   if (symbol.startsWith("^") || symbol.includes(".")) return symbol;
   return `${symbol}.HE`;
-}
-
-function getHelsinkiMarketStatus(): MarketStatus {
-  try {
-    const now = new Date();
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Europe/Helsinki",
-      weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).formatToParts(now);
-
-    const weekday = parts.find((p) => p.type === "weekday")?.value ?? "";
-    const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
-    const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
-
-    if (weekday === "Sat" || weekday === "Sun") return "closed";
-    const totalMinutes = hour * 60 + minute;
-    // Nasdaq Helsinki continuous trading: 10:00 - 18:30 EET/EEST
-    return totalMinutes >= 10 * 60 && totalMinutes < 18 * 60 + 30 ? "open" : "closed";
-  } catch {
-    return "unavailable";
-  }
 }
 
 async function fetchYahooChartMeta(
@@ -120,13 +102,33 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
     }
 
     const nowIso = new Date(nowMs).toISOString();
-    const marketStatus = getHelsinkiMarketStatus();
 
-    const [indexMeta, holdingMetas, yearlyBases] = await Promise.all([
-      fetchYahooChartMeta("^OMXHPI"),
+    const [benchmarkMetas, holdingMetas, yearlyBases] = await Promise.all([
+      Promise.all(BENCHMARK_CONFIG.map((b) => fetchYahooChartMeta(b.symbol))),
       Promise.all(holdings.map((h) => fetchYahooChartMeta(toYahooSymbol(h.symbol)))),
       Promise.all(holdings.map((h) => getYearlyBasePrice(toYahooSymbol(h.symbol)))),
     ]);
+
+    const benchmarks: MarketBenchmark[] = BENCHMARK_CONFIG.map((cfg, idx) => {
+      const meta = benchmarkMetas[idx];
+      const price =
+        typeof meta?.regularMarketPrice === "number" && Number.isFinite(meta.regularMarketPrice)
+          ? meta.regularMarketPrice
+          : null;
+      const prevClose =
+        typeof meta?.chartPreviousClose === "number"
+          ? meta.chartPreviousClose
+          : typeof meta?.previousClose === "number"
+            ? meta.previousClose
+            : null;
+      return {
+        symbol: cfg.symbol,
+        label: cfg.label,
+        price,
+        dailyChangePercent: computePercentChange(price, prevClose),
+        currency: cfg.currency,
+      };
+    });
 
     const quotes: Record<string, StockQuote> = {};
     let validQuoteCount = 0;
@@ -163,61 +165,29 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
       };
     });
 
-    const indexPrice =
-      typeof indexMeta?.regularMarketPrice === "number" &&
-      Number.isFinite(indexMeta.regularMarketPrice)
-        ? indexMeta.regularMarketPrice
-        : null;
-    const indexPrevClose =
-      typeof indexMeta?.chartPreviousClose === "number"
-        ? indexMeta.chartPreviousClose
-        : typeof indexMeta?.previousClose === "number"
-          ? indexMeta.previousClose
-          : null;
+    const validBenchmarks = benchmarks.filter((b) => b.price !== null).length;
 
-    const index: MarketIndexOverview = {
-      symbol: "OMXHPI",
-      name: "OMX Helsinki All-Share Index (OMXHPI)",
-      level: indexPrice,
-      dailyChangePercent: computePercentChange(indexPrice, indexPrevClose),
-      status: indexPrice !== null ? marketStatus : "unavailable",
-      lastUpdated: indexMeta?.regularMarketTime
-        ? new Date(indexMeta.regularMarketTime * 1000).toISOString()
-        : nowIso,
-      classification: "delayed",
-      note:
-        indexPrice === null
-          ? "Helsinki market index data is temporarily unavailable."
-          : "Quotes provided via Yahoo Finance (~15 min delayed).",
-    };
-
-    // If every fetch failed and we have a cached response, return cached data clearly labelled
-    if (validQuoteCount === 0 && indexPrice === null && cachedResult) {
+    if (validQuoteCount === 0 && validBenchmarks === 0 && cachedResult) {
       return {
         ...cachedResult.data,
         classification: "cached",
-        index: {
-          ...cachedResult.data.index,
-          classification: "cached",
-          note: "Live refresh failed — showing last cached market data.",
-        },
-        error: "Unable to reach market data provider; showing cached data.",
+        error: "Unable to reach market data provider — showing cached data.",
       };
     }
 
     const classification: DataClassification = "delayed";
     const result: MarketDataResult = {
-      index,
+      benchmarks,
       quotes,
       fetchedAt: nowIso,
       classification,
       error:
         validQuoteCount === 0
-          ? "Market data provider returned no valid quotes."
+          ? "Market data provider returned no valid stock quotes."
           : undefined,
     };
 
-    if (validQuoteCount > 0 || indexPrice !== null) {
+    if (validQuoteCount > 0 || validBenchmarks > 0) {
       cachedResult = { data: result, cachedAt: nowMs };
     }
 

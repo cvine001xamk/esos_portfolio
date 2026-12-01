@@ -16,11 +16,12 @@ export default async function DashboardPage() {
 
   return (
     <DashboardLiveView
-      initialIndex={marketData.index}
+      initialBenchmarks={marketData.benchmarks}
       initialAllocation={allocation}
       initialDividends={dividends}
       initialFetchedAt={marketData.fetchedAt}
       initialClassification={marketData.classification}
+      initialError={marketData.error ?? null}
     />
   );
 }

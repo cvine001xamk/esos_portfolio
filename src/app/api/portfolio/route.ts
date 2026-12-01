@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Minimal JSON payload for client-side auto-refresh.
- * Raw share prices, quantities, and euro holding values are intentionally omitted.
+ * Raw share quantities and euro holding values are intentionally omitted.
  */
 export async function GET() {
   const [marketData, dividends] = await Promise.all([
@@ -19,7 +19,7 @@ export async function GET() {
   const allocation = calculatePortfolioAllocation(portfolio, marketData.quotes);
 
   return NextResponse.json({
-    index: marketData.index,
+    benchmarks: marketData.benchmarks,
     allocation,
     dividends,
     fetchedAt: marketData.fetchedAt,

@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/Card";
 import type { DividendSummary, DividendStatus } from "@/types/dividends";
-import { formatCurrencyAmount, formatDateShort, formatTimestamp } from "@/lib/formatters";
+import { formatCurrencyAmount, formatDateShort } from "@/lib/formatters";
 
 interface DividendOverviewProps {
   dividends: DividendSummary;
@@ -27,16 +27,11 @@ const STATUS_BADGE: Record<DividendStatus, { label: string; style: string }> = {
 
 export function DividendOverview({ dividends }: DividendOverviewProps) {
   return (
-    <Card className="flex flex-col p-5 sm:p-6">
-      <div className="mb-4">
-        <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Dividends</h2>
-        <p className="text-sm text-slate-600">
-          Latest events &amp; estimated annual gross income
-        </p>
-      </div>
+    <Card className="flex flex-col p-4 sm:p-5">
+      <h2 className="mb-3 text-lg font-bold text-slate-900 sm:text-xl">Dividends</h2>
 
       {/* B. Estimated Annual Dividend Income */}
-      <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
             Est. Annual Gross
@@ -44,24 +39,24 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
           <p className="text-2xl font-bold tabular-nums text-slate-900">
             {dividends.hasReliableEstimate && dividends.totalEstimatedAnnualGross !== null
               ? formatCurrencyAmount(dividends.totalEstimatedAnnualGross, dividends.currency)
-              : "Estimate unavailable"}
+              : "Unavailable"}
           </p>
         </div>
         <p className="mt-1 text-xs text-slate-600">
-          Estimate only, before taxes — calculated {formatTimestamp(dividends.calculatedAt)}.
+          Estimate only, before taxes.
         </p>
       </div>
 
       {/* A. Latest Dividend Information */}
       <div>
-        <h3 className="mb-2 text-base font-bold text-slate-900">
+        <h3 className="mb-1.5 text-sm font-bold uppercase tracking-wide text-slate-600">
           Latest Dividend Events
         </h3>
         <ul className="divide-y divide-slate-200">
           {dividends.records.map((record) => {
             const badge = STATUS_BADGE[record.status];
             const dateLabel = record.paymentDate
-              ? `Paid/Pay: ${formatDateShort(record.paymentDate)}`
+              ? `Pay: ${formatDateShort(record.paymentDate)}`
               : record.exDividendDate
                 ? `Ex-div: ${formatDateShort(record.exDividendDate)}`
                 : record.announcementDate
@@ -71,7 +66,7 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
             return (
               <li
                 key={record.id}
-                className="flex items-center justify-between gap-2 py-2.5 first:pt-1 last:pb-1"
+                className="flex items-center justify-between gap-2 py-2 first:pt-1 last:pb-1"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -90,7 +85,7 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
                 <div className="flex-shrink-0 text-right">
                   <p className="text-base font-bold tabular-nums text-slate-900">
                     {formatCurrencyAmount(record.amountPerShare, record.currency)}
-                    <span className="text-xs font-normal text-slate-600"> / sh</span>
+                    <span className="text-xs font-normal text-slate-600"> / osake</span>
                   </p>
                 </div>
               </li>
