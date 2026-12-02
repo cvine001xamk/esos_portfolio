@@ -22,6 +22,7 @@ export function DashboardHeader({
   return (
     <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
       <div className="flex items-baseline gap-3">
+        <img src="/images/esoslogo.png" alt="Logo" className="h-10 w-auto" />
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Etelä-Savon Osakesäästäjät ry
         </h1>
