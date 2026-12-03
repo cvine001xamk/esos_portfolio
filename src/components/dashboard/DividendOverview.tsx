@@ -32,27 +32,6 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
         Osingot
       </h2>
 
-      {/* B. Estimated Annual Dividend Income */}
-      <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Est. Annual Gross
-          </p>
-          <p className="text-2xl font-bold tabular-nums text-slate-900">
-            {dividends.hasReliableEstimate &&
-            dividends.totalEstimatedAnnualGross !== null
-              ? formatCurrencyAmount(
-                  dividends.totalEstimatedAnnualGross,
-                  dividends.currency,
-                )
-              : "Unavailable"}
-          </p>
-        </div>
-        <p className="mt-1 text-xs text-slate-600">
-          Estimate only, before taxes.
-        </p>
-      </div>
-
       {/* A. Latest Dividend Information */}
       <div>
         <h3 className="mb-1.5 text-sm font-bold uppercase tracking-wide text-slate-600">
@@ -61,13 +40,12 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
         <ul className="divide-y divide-slate-200">
           {dividends.records.map((record) => {
             const badge = STATUS_BADGE[record.status];
-            const dateLabel = record.paymentDate
-              ? `Pay: ${formatDateShort(record.paymentDate)}`
-              : record.exDividendDate
-                ? `Ex-div: ${formatDateShort(record.exDividendDate)}`
-                : record.announcementDate
-                  ? `Announced: ${formatDateShort(record.announcementDate)}`
-                  : "Date unconfirmed";
+            const dateLabel =
+              record.paymentDate ||
+              record.exDividendDate ||
+              record.announcementDate
+                ? `Pay: ${formatDateShort(record.paymentDate)}`
+                : "Date unconfirmed";
 
             return (
               <li
@@ -88,7 +66,7 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
                   <p className="text-xs text-slate-600">{dateLabel}</p>
                 </div>
 
-                <div className="flex-shrink-0 text-right">
+                <div className="shrink-0 text-right">
                   <p className="text-base font-bold tabular-nums text-slate-900">
                     {formatCurrencyAmount(
                       record.amountPerShare,

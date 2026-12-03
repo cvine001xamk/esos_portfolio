@@ -43,9 +43,9 @@ export function MarketOverview({ benchmarks, flashMap }: MarketOverviewProps) {
           return (
             <div
               key={item.symbol}
-              className={`flex flex-col justify-between px-4 py-2 transition-colors duration-700 lg:px-5 ${flashClass}`}
+              className={`flex flex-col justify-between px-2 py-1 transition-colors duration-700 lg:px-4 lg:py-2 ${flashClass}`}
             >
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline justify-between gap-1">
                 <span className="text-lg font-bold uppercase tracking-wide text-slate-600 lg:text-2xl">
                   {item.label}
                 </span>
