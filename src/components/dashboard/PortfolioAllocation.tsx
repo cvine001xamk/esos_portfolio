@@ -101,13 +101,13 @@ export function PortfolioAllocation({
               {/* Company & Ticker inline */}
               <div className="col-span-2 flex min-w-0 items-center gap-2 sm:col-span-4">
                 <span
-                  className={`h-3 w-3 flex-shrink-0 rounded-sm ${holding.hasMissingPrice ? "bg-slate-300" : colorClass}`}
+                  className={`h-3 w-3 shrink-0 rounded-sm ${holding.hasMissingPrice ? "bg-slate-300" : colorClass}`}
                   aria-hidden="true"
                 />
                 <span className="truncate text-base font-semibold text-slate-900">
                   {holding.name}
                 </span>
-                <span className="flex-shrink-0 text-xs font-medium text-slate-400">
+                <span className="shrink-0 text-xs font-medium text-slate-400">
                   {holding.symbol}
                 </span>
               </div>

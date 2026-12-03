@@ -8,6 +8,7 @@ import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { MarketOverview } from "@/components/dashboard/MarketOverview";
 import { PortfolioAllocation } from "@/components/dashboard/PortfolioAllocation";
 import { DividendOverview } from "@/components/dashboard/DividendOverview";
+import NewsFeedBox from "./NewsFeedBox";
 
 export type FlashDirection = "up" | "down";
 
@@ -31,11 +32,15 @@ export function DashboardLiveView({
   initialClassification,
   initialError,
 }: DashboardLiveViewProps) {
-  const [benchmarks, setBenchmarks] = useState<MarketBenchmark[]>(initialBenchmarks);
-  const [allocation, setAllocation] = useState<PortfolioAllocationSummary>(initialAllocation);
+  const [benchmarks, setBenchmarks] =
+    useState<MarketBenchmark[]>(initialBenchmarks);
+  const [allocation, setAllocation] =
+    useState<PortfolioAllocationSummary>(initialAllocation);
   const [dividends, setDividends] = useState<DividendSummary>(initialDividends);
   const [fetchedAt, setFetchedAt] = useState<string>(initialFetchedAt);
-  const [classification, setClassification] = useState<DataClassification>(initialClassification);
+  const [classification, setClassification] = useState<DataClassification>(
+    initialClassification,
+  );
   const [error, setError] = useState<string | null>(initialError);
   const [flashMap, setFlashMap] = useState<Record<string, FlashDirection>>({});
 
@@ -147,7 +152,11 @@ export function DashboardLiveView({
         </div>
       )}
 
-      <DashboardHeader lastUpdated={fetchedAt} classification={classification} />
+      <DashboardHeader
+        lastUpdated={fetchedAt}
+        classification={classification}
+      />
+      <NewsFeedBox />
 
       {/* 1. Wide 5-item market strip (OMXH, DAX, S&P 500, Gold, Bitcoin) */}
       <MarketOverview benchmarks={benchmarks} flashMap={flashMap} />
