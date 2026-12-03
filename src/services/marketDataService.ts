@@ -21,18 +21,26 @@ interface YahooChartMeta {
 
 const YAHOO_BASE_URL = "https://query1.finance.yahoo.com/v8/finance/chart";
 const REQUEST_TIMEOUT_MS = 5000;
-const CACHE_TTL_MS = Number(process.env.MARKET_DATA_CACHE_TTL_SECONDS ?? 60) * 1000;
+const CACHE_TTL_MS =
+  Number(process.env.MARKET_DATA_CACHE_TTL_SECONDS ?? 60) * 1000;
 const YEARLY_BASE_TTL_MS = 6 * 60 * 60 * 1000;
 
 let cachedResult: { data: MarketDataResult; cachedAt: number } | null = null;
-const yearlyBaseCache = new Map<string, { price: number | null; cachedAt: number }>();
+const yearlyBaseCache = new Map<
+  string,
+  { price: number | null; cachedAt: number }
+>();
 
-const BENCHMARK_CONFIG: Array<{ symbol: string; label: string; currency: string | null }> = [
+const BENCHMARK_CONFIG: Array<{
+  symbol: string;
+  label: string;
+  currency: string | null;
+}> = [
   { symbol: "^OMXHPI", label: "OMXH", currency: null },
   { symbol: "^GDAXI", label: "DAX", currency: null },
   { symbol: "^GSPC", label: "S&P 500", currency: null },
   { symbol: "GC=F", label: "Gold", currency: "USD" },
-  { symbol: "BTC-EUR", label: "Bitcoin", currency: "EUR" },
+  { symbol: "BTC-USD", label: "Bitcoin", currency: "USD" },
 ];
 
 function toYahooSymbol(symbol: string): string {
@@ -43,7 +51,7 @@ function toYahooSymbol(symbol: string): string {
 async function fetchYahooChartMeta(
   yahooSymbol: string,
   range: "1d" | "1y" = "1d",
-  interval: "1d" | "1mo" = "1d"
+  interval: "1d" | "1mo" = "1d",
 ): Promise<YahooChartMeta | null> {
   try {
     const url = `${YAHOO_BASE_URL}/${encodeURIComponent(yahooSymbol)}?interval=${interval}&range=${range}`;
@@ -79,7 +87,10 @@ async function getYearlyBasePrice(yahooSymbol: string): Promise<number | null> {
   return basePrice;
 }
 
-function computePercentChange(current: number | null, base: number | null): number | null {
+function computePercentChange(
+  current: number | null,
+  base: number | null,
+): number | null {
   if (
     current === null ||
     base === null ||
@@ -95,7 +106,9 @@ function computePercentChange(current: number | null, base: number | null): numb
 class YahooFinanceMarketDataProvider implements MarketDataProvider {
   name = "Yahoo Finance (OMXH, ~15 min delayed)";
 
-  async fetchMarketData(holdings: PortfolioHolding[]): Promise<MarketDataResult> {
+  async fetchMarketData(
+    holdings: PortfolioHolding[],
+  ): Promise<MarketDataResult> {
     const nowMs = Date.now();
     if (cachedResult && nowMs - cachedResult.cachedAt < CACHE_TTL_MS) {
       return cachedResult.data;
@@ -105,14 +118,19 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
 
     const [benchmarkMetas, holdingMetas, yearlyBases] = await Promise.all([
       Promise.all(BENCHMARK_CONFIG.map((b) => fetchYahooChartMeta(b.symbol))),
-      Promise.all(holdings.map((h) => fetchYahooChartMeta(toYahooSymbol(h.symbol)))),
-      Promise.all(holdings.map((h) => getYearlyBasePrice(toYahooSymbol(h.symbol)))),
+      Promise.all(
+        holdings.map((h) => fetchYahooChartMeta(toYahooSymbol(h.symbol))),
+      ),
+      Promise.all(
+        holdings.map((h) => getYearlyBasePrice(toYahooSymbol(h.symbol))),
+      ),
     ]);
 
     const benchmarks: MarketBenchmark[] = BENCHMARK_CONFIG.map((cfg, idx) => {
       const meta = benchmarkMetas[idx];
       const price =
-        typeof meta?.regularMarketPrice === "number" && Number.isFinite(meta.regularMarketPrice)
+        typeof meta?.regularMarketPrice === "number" &&
+        Number.isFinite(meta.regularMarketPrice)
           ? meta.regularMarketPrice
           : null;
       const prevClose =
@@ -137,7 +155,8 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
       const meta = holdingMetas[idx];
       const yearBase = yearlyBases[idx];
       const price =
-        typeof meta?.regularMarketPrice === "number" && Number.isFinite(meta.regularMarketPrice)
+        typeof meta?.regularMarketPrice === "number" &&
+        Number.isFinite(meta.regularMarketPrice)
           ? meta.regularMarketPrice
           : null;
       const prevClose =
@@ -161,7 +180,10 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
         currency: meta?.currency ?? holding.currency,
         timestamp,
         classification: "delayed",
-        error: price === null ? `Quote unavailable for ${holding.symbol}` : undefined,
+        error:
+          price === null
+            ? `Quote unavailable for ${holding.symbol}`
+            : undefined,
       };
     });
 
@@ -200,7 +222,7 @@ export function getMarketDataProvider(): MarketDataProvider {
 }
 
 export async function fetchPortfolioMarketData(
-  holdings: PortfolioHolding[]
+  holdings: PortfolioHolding[],
 ): Promise<MarketDataResult> {
   const provider = getMarketDataProvider();
   return provider.fetchMarketData(holdings);
