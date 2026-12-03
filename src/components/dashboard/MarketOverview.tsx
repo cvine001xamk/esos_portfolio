@@ -13,7 +13,7 @@ interface MarketOverviewProps {
 
 export function MarketOverview({ benchmarks, flashMap }: MarketOverviewProps) {
   return (
-    <Card className="p-0 overflow-hidden">
+    <Card className="overflow-hidden">
       <div className="grid grid-cols-2 divide-y divide-slate-200 sm:grid-cols-5 sm:divide-x sm:divide-y-0">
         {benchmarks.map((item, index) => {
           const flash = flashMap?.[item.symbol];
