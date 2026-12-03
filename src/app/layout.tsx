@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Portfolio Overview — Nasdaq Helsinki",
-  description:
-    "A calm, readable overview of portfolio allocation, daily movements, dividends, and the Helsinki stock market.",
+  title: "Etelä-Savon Osakesäästäjät ry - Portfolio",
+  description: "Salkun ja markkinoiden seurantaa",
 };
 
 export default function RootLayout({

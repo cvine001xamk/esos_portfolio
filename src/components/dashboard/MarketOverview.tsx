@@ -15,7 +15,7 @@ export function MarketOverview({ benchmarks, flashMap }: MarketOverviewProps) {
   return (
     <Card className="p-0 overflow-hidden">
       <div className="grid grid-cols-2 divide-y divide-slate-200 sm:grid-cols-5 sm:divide-x sm:divide-y-0">
-        {benchmarks.map((item) => {
+        {benchmarks.map((item, index) => {
           const flash = flashMap?.[item.symbol];
           const isPositive = (item.dailyChangePercent ?? 0) > 0;
           const isNegative = (item.dailyChangePercent ?? 0) < 0;

@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-size: 18px;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  body {
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@keyframes scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll {
+  display: flex;
+  width: fit-content;
+  animation: scroll 75s linear infinite;
+}
+
+/* Pause scrolling when the user hovers over a headline */
+.marquee-wrapper:hover .animate-scroll {
+  animation-play-state: paused;
+}
+
+.news-marquee {
+  will-change: transform;
+}
