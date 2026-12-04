@@ -74,10 +74,10 @@ const NewsFeedBox: React.FC = () => {
   }, []);
 
   return (
-    <div className="news-feed-container bg-gray-800 p-4 rounded-xl shadow-lg">
+    <div className="news-feed-container bg-gray-300 p-4 rounded-xl shadow-lg">
       <div className="flex items-center justify-between mb-2 border-b border-gray-700 pb-1">
-        <h3 className="text-lg font-semibold text-white">
-          📰 Yle Uutiset: Tuoreimmat
+        <h3 className="text-lg font-semibold text-slate-900">
+          📰 Yle Uutiset / Talous: Tuoreimmat
         </h3>
         {error && <span className="text-xs text-red-400">{error}</span>}
       </div>

@@ -156,10 +156,11 @@ export function DashboardLiveView({
         lastUpdated={fetchedAt}
         classification={classification}
       />
-      <NewsFeedBox />
 
       {/* 1. Wide 5-item market strip (OMXH, DAX, S&P 500, Gold, Bitcoin) */}
       <MarketOverview benchmarks={benchmarks} flashMap={flashMap} />
+
+      <NewsFeedBox />
 
       {/* 2–3. Two-column non-scrollable desktop grid */}
       <div className="grid grid-cols-1 gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:items-stretch">
