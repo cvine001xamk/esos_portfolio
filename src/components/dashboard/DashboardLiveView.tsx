@@ -8,6 +8,7 @@ import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { MarketOverview } from "@/components/dashboard/MarketOverview";
 import { PortfolioAllocation } from "@/components/dashboard/PortfolioAllocation";
 import { DividendOverview } from "@/components/dashboard/DividendOverview";
+import { UpcomingEvents } from "@/components/dashboard/UpcomingEvents";
 import NewsFeedBox from "./NewsFeedBox";
 
 export type FlashDirection = "up" | "down";
@@ -167,8 +168,9 @@ export function DashboardLiveView({
         <div className="min-w-0 lg:col-span-8">
           <PortfolioAllocation allocation={allocation} flashMap={flashMap} />
         </div>
-        <div className="min-w-0 lg:col-span-4 lg:self-start">
+        <div className="flex min-w-0 flex-col gap-2.5 lg:col-span-4 lg:self-start">
           <DividendOverview dividends={dividends} />
+          <UpcomingEvents />
         </div>
       </div>
     </main>
