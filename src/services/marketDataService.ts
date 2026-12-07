@@ -208,10 +208,11 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
           ? meta.regularMarketPrice
           : null;
       const prevClose =
-        typeof meta?.chartPreviousClose === "number"
-          ? meta.chartPreviousClose
-          : typeof meta?.previousClose === "number"
-            ? meta.previousClose
+        typeof meta?.previousClose === "number" &&
+        Number.isFinite(meta.previousClose)
+          ? meta.previousClose
+          : closes.length >= 2
+            ? closes[closes.length - 2]
             : null;
 
       if (price !== null) validQuoteCount += 1;
