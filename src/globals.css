@@ -2,13 +2,12 @@
 
 @layer base {
   html {
-    font-size: 18px;
     background-color: #f8fafc;
     color: #0f172a;
   }
 
   body {
-    line-height: 1.6;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 }
@@ -33,6 +32,71 @@
   animation-play-state: paused;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll {
+    animation: none;
+  }
+  .marquee-wrapper {
+    overflow-x: auto;
+  }
+}
+
 .news-marquee {
   will-change: transform;
+}
+
+/* Container-aware responsive portfolio table */
+.portfolio-table-wrapper {
+  container: portfolio-table / inline-size;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+@container portfolio-table (inline-size < 480px) {
+  .portfolio-table,
+  .portfolio-table thead,
+  .portfolio-table tbody,
+  .portfolio-table tr,
+  .portfolio-table th,
+  .portfolio-table td {
+    display: block;
+  }
+
+  .portfolio-table thead {
+    display: none;
+  }
+
+  .portfolio-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.5rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid rgb(226 232 240);
+  }
+
+  .portfolio-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .portfolio-table tbody th {
+    grid-column: 1 / -1;
+    text-align: left;
+    padding: 0;
+  }
+
+  .portfolio-table tbody td {
+    padding: 0;
+    text-align: left;
+  }
+
+  .portfolio-table tbody td[data-align="end"] {
+    text-align: right;
+  }
+
+  .portfolio-table tbody td::before {
+    content: attr(data-label) ": ";
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgb(100 116 139);
+  }
 }

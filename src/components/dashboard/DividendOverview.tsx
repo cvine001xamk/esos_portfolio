@@ -27,14 +27,14 @@ const STATUS_BADGE: Record<DividendStatus, { label: string; style: string }> = {
 
 export function DividendOverview({ dividends }: DividendOverviewProps) {
   return (
-    <Card className="flex h-full flex-col p-4 sm:p-5">
-      <h2 className="mb-3 text-lg font-bold text-slate-900 sm:text-xl">
+    <Card className="flex h-full flex-col p-3 sm:p-3.5">
+      <h2 className="mb-2 text-base font-bold text-slate-900 sm:text-lg">
         Osingot
       </h2>
 
       {/* A. Latest Dividend Information */}
       <div>
-        <h3 className="mb-1.5 text-sm font-bold uppercase tracking-wide text-slate-600">
+        <h3 className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-600">
           Latest Dividend Events
         </h3>
         <ul className="divide-y divide-slate-200">
@@ -50,15 +50,15 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
             return (
               <li
                 key={record.id}
-                className="flex items-center justify-between gap-2 py-2 first:pt-1 last:pb-1"
+                className="flex items-center justify-between gap-2 py-1.5 first:pt-1 last:pb-1"
               >
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-semibold text-slate-900">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-sm font-semibold text-slate-900">
                       {record.companyName}
                     </span>
                     <span
-                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${badge.style}`}
+                      className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[11px] font-semibold ${badge.style}`}
                     >
                       {badge.label}
                     </span>
@@ -67,7 +67,7 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <p className="text-base font-bold tabular-nums text-slate-900">
+                  <p className="text-sm font-bold tabular-nums text-slate-900">
                     {formatCurrencyAmount(
                       record.amountPerShare,
                       record.currency,

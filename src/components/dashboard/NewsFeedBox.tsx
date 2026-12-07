@@ -6,8 +6,6 @@ interface NewsHeadline {
   link: string;
 }
 
-const YLE_RSS_URL = "https://yle.fi/rss/t/18-19274/fi";
-
 const FALLBACK_HEADLINES: NewsHeadline[] = [
   {
     title: "Ladataan Ylen tuoreimpia uutisia...",
@@ -22,45 +20,30 @@ const NewsFeedBox: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchYleHeadlines = async () => {
       try {
-        // Use a CORS proxy to fetch the raw XML from Yle in the browser
-        const proxyUrl = `https://allorigins.win{encodeURIComponent(YLE_RSS_URL)}`;
-        const response = await fetch(proxyUrl);
+        const response = await fetch("/api/news", { cache: "no-store" });
+        const payload = (await response.json()) as {
+          headlines?: NewsHeadline[];
+          error?: string | null;
+        };
 
-        if (!response.ok) {
-          throw new Error(`HTTP error: ${response.status}`);
-        }
+        if (cancelled) return;
 
-        const xmlText = await response.text();
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(xmlText, "text/xml");
-        const items = Array.from(xmlDoc.querySelectorAll("item"));
-
-        const parsedHeadlines: NewsHeadline[] = items
-          .slice(0, 15)
-          .map((item) => {
-            const title =
-              item.querySelector("title")?.textContent?.trim() || "Ei otsikkoa";
-            const link =
-              item.querySelector("link")?.textContent?.trim() ||
-              "https://yle.fi";
-            // Grab the first <category> tag from the item, defaulting to "Yle"
-            const category =
-              item.querySelector("category")?.textContent?.trim() || "Yle";
-
-            return {
-              title,
-              source: category,
-              link,
-            };
-          });
-
-        if (parsedHeadlines.length > 0) {
-          setHeadlines(parsedHeadlines);
+        if (
+          response.ok &&
+          Array.isArray(payload.headlines) &&
+          payload.headlines.length > 0
+        ) {
+          setHeadlines(payload.headlines);
           setError(null);
+        } else {
+          throw new Error(payload.error || `HTTP error: ${response.status}`);
         }
       } catch (err) {
+        if (cancelled) return;
         console.error("Failed to fetch Yle RSS feed:", err);
         setError("Uutisten lataaminen epäonnistui.");
       }
@@ -70,23 +53,26 @@ const NewsFeedBox: React.FC = () => {
 
     // Refresh feed every 5 minutes (matches Yle's <ttl>5</ttl> update interval)
     const intervalId = setInterval(fetchYleHeadlines, 5 * 60 * 1000);
-    return () => clearInterval(intervalId);
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+    };
   }, []);
 
   return (
-    <div className="news-feed-container bg-gray-300 p-4 rounded-xl shadow-lg">
-      <div className="flex items-center justify-between mb-2 border-b border-gray-700 pb-1">
-        <h3 className="text-lg font-semibold text-slate-900">
+    <section
+      aria-label="Yle Uutiset Talous"
+      className="news-feed-container rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-slate-100 shadow-sm"
+    >
+      <div className="mb-1 flex items-center justify-between border-b border-slate-700/80 pb-1">
+        <h2 className="text-xs font-semibold tracking-wide text-slate-200 sm:text-sm">
           📰 Yle Uutiset / Talous: Tuoreimmat
-        </h3>
-        {error && <span className="text-xs text-red-400">{error}</span>}
+        </h2>
+        {error && <span className="text-xs text-rose-400">{error}</span>}
       </div>
 
-      <div
-        className="marquee-wrapper overflow-hidden py-2"
-        style={{ width: "100%" }}
-      >
-        <div className="news-marquee flex animate-scroll">
+      <div className="marquee-wrapper w-full overflow-hidden py-0.5">
+        <div className="news-marquee animate-scroll flex">
           {/* Render list twice for a seamless infinite loop */}
           {[...headlines, ...headlines].map((headline, index) => (
             <a
@@ -94,25 +80,22 @@ const NewsFeedBox: React.FC = () => {
               href={headline.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="news-item flex items-center mx-6 whitespace-nowrap cursor-pointer group"
+              className="news-item group mx-5 flex cursor-pointer items-center whitespace-nowrap"
             >
-              {/* Headline Text */}
-              <span className="text-sm text-gray-200 font-medium shrink-0 mr-3 group-hover:text-blue-400 transition duration-150">
+              <span className="mr-2.5 shrink-0 text-xs font-medium text-slate-100 transition duration-150 group-hover:text-sky-400 sm:text-sm">
                 {headline.title}
               </span>
 
-              {/* Category Tag */}
-              <span className="text-xs bg-blue-600/80 px-2 py-0.5 rounded-full text-white shrink-0 mr-3">
+              <span className="mr-2.5 shrink-0 rounded-full bg-sky-600/90 px-2 py-0.5 text-[11px] font-medium text-white">
                 {headline.source}
               </span>
 
-              {/* External Link Arrow */}
               <svg
-                className="w-3 h-3 text-gray-500 group-hover:text-blue-400 transition duration-150"
+                className="h-3 w-3 shrink-0 text-slate-400 transition duration-150 group-hover:text-sky-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -125,7 +108,7 @@ const NewsFeedBox: React.FC = () => {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

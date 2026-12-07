@@ -41,9 +41,12 @@ export function PortfolioAllocation({
   );
 
   return (
-    <Card className="flex h-full flex-col border-slate-300 p-4 sm:p-5">
-      <div className="mb-2.5 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+    <Card className="flex h-full flex-col border-slate-300 p-3 sm:p-3.5">
+      <div className="mb-1.5 flex items-baseline justify-between gap-2">
+        <h2
+          id="portfolio-allocation-heading"
+          className="text-base font-bold text-slate-900 sm:text-lg"
+        >
           Jakauma ja hintatiedot
         </h2>
         <span className="text-xs text-slate-500">Suuruusjärjestyksessä</span>
@@ -52,7 +55,7 @@ export function PortfolioAllocation({
       {/* Horizontal Allocation Bar */}
       {validHoldings.length > 0 && (
         <div
-          className="mb-3 flex h-5 w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+          className="mb-2 flex h-3 w-full overflow-hidden rounded-md border border-slate-200 bg-slate-100"
           role="img"
           aria-label="Horizontal bar showing portfolio allocation percentages across holdings"
         >
@@ -71,100 +74,118 @@ export function PortfolioAllocation({
         </div>
       )}
 
-      {/* Column Headers (desktop) */}
-      <div className="hidden grid-cols-12 items-center gap-2 border-b border-slate-200 pb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid">
-        <div className="col-span-4">Yhtiö</div>
-        <div className="col-span-2 text-right">Kurssi</div>
-        <div className="col-span-2 text-right">Tänään</div>
-        <div className="col-span-2 text-right">1v</div>
-        <div className="col-span-2 text-right">Osuus salkusta</div>
+      {/* Semantic responsive table so all holdings fit cleanly without clipping */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-labelledby="portfolio-allocation-heading"
+        className="portfolio-table-wrapper w-full"
+      >
+        <table className="portfolio-table w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <th scope="col" className="pb-1 pr-2 font-semibold">
+                Yhtiö
+              </th>
+              <th scope="col" className="px-2 pb-1 text-right font-semibold">
+                Kurssi
+              </th>
+              <th scope="col" className="px-2 pb-1 text-right font-semibold">
+                Tänään
+              </th>
+              <th scope="col" className="px-2 pb-1 text-right font-semibold">
+                1v
+              </th>
+              <th scope="col" className="pb-1 pl-2 text-right font-semibold">
+                Osuus salkusta
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200">
+            {allocation.holdings.map((holding, idx) => {
+              const colorClass = BAR_COLORS[idx % BAR_COLORS.length];
+              const flash = flashMap?.[holding.symbol];
+
+              const priceFlashClass =
+                flash === "up"
+                  ? "bg-emerald-200 text-emerald-950"
+                  : flash === "down"
+                    ? "bg-rose-200 text-rose-950"
+                    : "text-slate-900";
+
+              return (
+                <tr key={holding.symbol} className="align-middle">
+                  <th
+                    scope="row"
+                    className="py-[5px] pr-2 text-left font-normal"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span
+                        className={`h-2.5 w-2.5 shrink-0 rounded-sm ${holding.hasMissingPrice ? "bg-slate-300" : colorClass}`}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate text-sm font-semibold text-slate-900">
+                        {holding.name}
+                      </span>
+                      <span className="shrink-0 text-xs font-medium text-slate-400">
+                        {holding.symbol}
+                      </span>
+                    </div>
+                  </th>
+
+                  <td
+                    data-label="Kurssi"
+                    className="px-2 py-[5px] text-right whitespace-nowrap"
+                  >
+                    <span
+                      className={`inline-block rounded px-1 py-0.5 text-sm font-semibold tabular-nums transition-colors duration-700 ${priceFlashClass}`}
+                    >
+                      {holding.hasMissingPrice
+                        ? "—"
+                        : formatCurrencyAmount(holding.price, holding.currency)}
+                    </span>
+                  </td>
+
+                  <td
+                    data-label="Tänään"
+                    data-align="end"
+                    className="px-2 py-[5px] text-right whitespace-nowrap"
+                  >
+                    <span
+                      className={`text-sm font-semibold tabular-nums ${changeTextColor(holding.dailyChangePercent)}`}
+                    >
+                      {formatSignedPercent(holding.dailyChangePercent)}
+                    </span>
+                  </td>
+
+                  <td
+                    data-label="1v"
+                    className="px-2 py-[5px] text-right whitespace-nowrap"
+                  >
+                    <span
+                      className={`text-sm font-semibold tabular-nums ${changeTextColor(holding.yearlyChangePercent)}`}
+                    >
+                      {formatSignedPercent(holding.yearlyChangePercent, 1)}
+                    </span>
+                  </td>
+
+                  <td
+                    data-label="Osuus salkusta"
+                    data-align="end"
+                    className="py-[5px] pl-2 text-right whitespace-nowrap"
+                  >
+                    <span className="text-sm font-bold tabular-nums text-slate-900">
+                      {holding.hasMissingPrice
+                        ? "—"
+                        : formatPercent(holding.allocationPercent)}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
-
-      {/* Compact single-line rows so 10+ holdings fit on desktop without scrolling */}
-      <ul className="divide-y divide-slate-200">
-        {allocation.holdings.map((holding, idx) => {
-          const colorClass = BAR_COLORS[idx % BAR_COLORS.length];
-          const flash = flashMap?.[holding.symbol];
-
-          const priceFlashClass =
-            flash === "up"
-              ? "bg-emerald-200 text-emerald-950"
-              : flash === "down"
-                ? "bg-rose-200 text-rose-950"
-                : "text-slate-900";
-
-          return (
-            <li
-              key={holding.symbol}
-              className="grid grid-cols-2 items-center gap-x-2 gap-y-1 py-1.5 sm:grid-cols-12"
-            >
-              {/* Company & Ticker inline */}
-              <div className="col-span-2 flex min-w-0 items-center gap-2 sm:col-span-4">
-                <span
-                  className={`h-3 w-3 shrink-0 rounded-sm ${holding.hasMissingPrice ? "bg-slate-300" : colorClass}`}
-                  aria-hidden="true"
-                />
-                <span className="truncate text-base font-semibold text-slate-900">
-                  {holding.name}
-                </span>
-                <span className="shrink-0 text-xs font-medium text-slate-400">
-                  {holding.symbol}
-                </span>
-              </div>
-
-              {/* Stock Price (flashes green/red on change) */}
-              <div className="text-left sm:col-span-2 sm:text-right">
-                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
-                  Kurssi:
-                </span>
-                <span
-                  className={`inline-block rounded px-1.5 py-0.5 text-sm font-semibold tabular-nums transition-colors duration-700 sm:text-base ${priceFlashClass}`}
-                >
-                  {holding.hasMissingPrice
-                    ? "—"
-                    : formatCurrencyAmount(holding.price, holding.currency)}
-                </span>
-              </div>
-
-              {/* Today % */}
-              <div className="text-right sm:col-span-2">
-                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
-                  Tänään:
-                </span>
-                <span
-                  className={`text-sm font-semibold tabular-nums sm:text-base ${changeTextColor(holding.dailyChangePercent)}`}
-                >
-                  {formatSignedPercent(holding.dailyChangePercent)}
-                </span>
-              </div>
-
-              {/* 1Y % */}
-              <div className="text-left sm:col-span-2 sm:text-right">
-                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
-                  1v:
-                </span>
-                <span
-                  className={`text-sm font-semibold tabular-nums sm:text-base ${changeTextColor(holding.yearlyChangePercent)}`}
-                >
-                  {formatSignedPercent(holding.yearlyChangePercent, 1)}
-                </span>
-              </div>
-
-              {/* Allocation % */}
-              <div className="text-right sm:col-span-2">
-                <span className="mr-1.5 text-xs text-slate-500 sm:hidden">
-                  Osuus salkusta:
-                </span>
-                <span className="text-base font-bold tabular-nums text-slate-900">
-                  {holding.hasMissingPrice
-                    ? "—"
-                    : formatPercent(holding.allocationPercent)}
-                </span>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
     </Card>
   );
 }

@@ -21,7 +21,7 @@ interface DashboardLiveViewProps {
   initialError: string | null;
 }
 
-const POLL_INTERVAL_MS = 60_000;
+const POLL_INTERVAL_MS = 5 * 60_000;
 const FLASH_DURATION_MS = 1_500;
 
 export function DashboardLiveView({
@@ -141,7 +141,7 @@ export function DashboardLiveView({
       : null);
 
   return (
-    <main className="flex flex-col gap-3 lg:h-[calc(100vh-2rem)] lg:overflow-hidden">
+    <main className="flex min-h-[calc(100dvh-1.5rem)] flex-col gap-2">
       {/* Minimal view-wide red alert strip on top only when an alert exists */}
       {alertMessage && (
         <div
@@ -162,12 +162,12 @@ export function DashboardLiveView({
 
       <NewsFeedBox />
 
-      {/* 2–3. Two-column non-scrollable desktop grid */}
-      <div className="grid grid-cols-1 gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:items-stretch">
-        <div className="lg:col-span-8">
+      {/* 2–3. Two-column responsive grid */}
+      <div className="grid grid-cols-1 gap-2.5 lg:flex-1 lg:grid-cols-12 lg:items-stretch">
+        <div className="min-w-0 lg:col-span-8">
           <PortfolioAllocation allocation={allocation} flashMap={flashMap} />
         </div>
-        <div className="lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4">
           <DividendOverview dividends={dividends} />
         </div>
       </div>

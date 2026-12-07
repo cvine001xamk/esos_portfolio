@@ -22,7 +22,7 @@ interface YahooChartMeta {
 const YAHOO_BASE_URL = "https://query1.finance.yahoo.com/v8/finance/chart";
 const REQUEST_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS =
-  Number(process.env.MARKET_DATA_CACHE_TTL_SECONDS ?? 60) * 1000;
+  Number(process.env.MARKET_DATA_CACHE_TTL_SECONDS ?? 270) * 1000;
 const YEARLY_BASE_TTL_MS = 6 * 60 * 60 * 1000;
 
 let cachedResult: { data: MarketDataResult; cachedAt: number } | null = null;
