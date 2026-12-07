@@ -26,62 +26,72 @@ const STATUS_BADGE: Record<DividendStatus, { label: string; style: string }> = {
 };
 
 export function DividendOverview({ dividends }: DividendOverviewProps) {
+  const announcedDividends = dividends.records.filter(
+    (record) => record.status === "announced",
+  );
+
   return (
-    <Card className="flex h-full flex-col p-3 sm:p-3.5">
+    <Card className="flex flex-col p-3 sm:p-3.5">
       <h2 className="mb-2 text-base font-bold text-slate-900 sm:text-lg">
         Osingot
       </h2>
 
-      {/* A. Latest Dividend Information */}
+      {/* A. Announced Future Dividends */}
       <div>
         <h3 className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-600">
-          Latest Dividend Events
+          Announced Future Dividends
         </h3>
-        <ul className="divide-y divide-slate-200">
-          {dividends.records.map((record) => {
-            const badge = STATUS_BADGE[record.status];
-            const dateLabel =
-              record.paymentDate ||
-              record.exDividendDate ||
-              record.announcementDate
-                ? `Pay: ${formatDateShort(record.paymentDate)}`
-                : "Date unconfirmed";
+        {announcedDividends.length === 0 ? (
+          <p className="py-1 text-xs text-slate-600">
+            Ei ilmoitettuja tulevia osinkoja.
+          </p>
+        ) : (
+          <ul className="divide-y divide-slate-200">
+            {announcedDividends.map((record) => {
+              const badge = STATUS_BADGE[record.status];
+              const dateLabel =
+                record.paymentDate ||
+                record.exDividendDate ||
+                record.announcementDate
+                  ? `Pay: ${formatDateShort(record.paymentDate)}`
+                  : "Date unconfirmed";
 
-            return (
-              <li
-                key={record.id}
-                className="flex items-center justify-between gap-2 py-1.5 first:pt-1 last:pb-1"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-sm font-semibold text-slate-900">
-                      {record.companyName}
-                    </span>
-                    <span
-                      className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[11px] font-semibold ${badge.style}`}
-                    >
-                      {badge.label}
-                    </span>
+              return (
+                <li
+                  key={record.id}
+                  className="flex items-center justify-between gap-2 py-1.5 first:pt-1 last:pb-1"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-sm font-semibold text-slate-900">
+                        {record.companyName}
+                      </span>
+                      <span
+                        className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[11px] font-semibold ${badge.style}`}
+                      >
+                        {badge.label}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600">{dateLabel}</p>
                   </div>
-                  <p className="text-xs text-slate-600">{dateLabel}</p>
-                </div>
 
-                <div className="shrink-0 text-right">
-                  <p className="text-sm font-bold tabular-nums text-slate-900">
-                    {formatCurrencyAmount(
-                      record.amountPerShare,
-                      record.currency,
-                    )}
-                    <span className="text-xs font-normal text-slate-600">
-                      {" "}
-                      / osake
-                    </span>
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-bold tabular-nums text-slate-900">
+                      {formatCurrencyAmount(
+                        record.amountPerShare,
+                        record.currency,
+                      )}
+                      <span className="text-xs font-normal text-slate-600">
+                        {" "}
+                        / osake
+                      </span>
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </Card>
   );

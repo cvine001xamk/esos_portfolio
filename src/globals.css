@@ -24,7 +24,7 @@
 .animate-scroll {
   display: flex;
   width: fit-content;
-  animation: scroll 75s linear infinite;
+  animation: scroll 120s linear infinite;
 }
 
 /* Pause scrolling when the user hovers over a headline */

@@ -124,7 +124,7 @@ export function PortfolioAllocation({
                 <tr key={holding.symbol} className="align-middle">
                   <th
                     scope="row"
-                    className="py-[5px] pr-2 text-left font-normal"
+                    className="py-1.25 pr-2 text-left font-normal"
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <span
@@ -142,7 +142,7 @@ export function PortfolioAllocation({
 
                   <td
                     data-label="Kurssi"
-                    className="px-2 py-[5px] text-right whitespace-nowrap"
+                    className="px-2 py-1.25 text-right whitespace-nowrap"
                   >
                     <span
                       className={`inline-block rounded px-1 py-0.5 text-sm font-semibold tabular-nums transition-colors duration-700 ${priceFlashClass}`}
@@ -156,7 +156,7 @@ export function PortfolioAllocation({
                   <td
                     data-label="Tänään"
                     data-align="end"
-                    className="px-2 py-[5px] text-right whitespace-nowrap"
+                    className="px-2 py-1.25 text-right whitespace-nowrap"
                   >
                     <span
                       className={`text-sm font-semibold tabular-nums ${changeTextColor(holding.dailyChangePercent)}`}
@@ -166,8 +166,18 @@ export function PortfolioAllocation({
                   </td>
 
                   <td
+                    data-label="1kk"
+                    className="hidden px-2 py-1.25 text-right whitespace-nowrap md:table-cell"
+                  >
+                    <Sparkline
+                      points={holding.sparklinePoints}
+                      monthlyChangePercent={holding.monthlyChangePercent}
+                    />
+                  </td>
+
+                  <td
                     data-label="1v"
-                    className="px-2 py-[5px] text-right whitespace-nowrap"
+                    className="px-2 py-1.25 text-right whitespace-nowrap"
                   >
                     <span
                       className={`text-sm font-semibold tabular-nums ${changeTextColor(holding.yearlyChangePercent)}`}
@@ -177,19 +187,9 @@ export function PortfolioAllocation({
                   </td>
 
                   <td
-                    data-label="1kk"
-                    className="hidden px-2 py-[5px] text-right whitespace-nowrap md:table-cell"
-                  >
-                    <Sparkline
-                      points={holding.sparklinePoints}
-                      monthlyChangePercent={holding.monthlyChangePercent}
-                    />
-                  </td>
-
-                  <td
                     data-label="Osuus salkusta"
                     data-align="end"
-                    className="py-[5px] pl-2 text-right whitespace-nowrap"
+                    className="py-1.25 pl-2 text-right whitespace-nowrap"
                   >
                     <span className="text-sm font-bold tabular-nums text-slate-900">
                       {holding.hasMissingPrice

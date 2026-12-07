@@ -167,7 +167,7 @@ export function DashboardLiveView({
         <div className="min-w-0 lg:col-span-8">
           <PortfolioAllocation allocation={allocation} flashMap={flashMap} />
         </div>
-        <div className="min-w-0 lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4 lg:self-start">
           <DividendOverview dividends={dividends} />
         </div>
       </div>
