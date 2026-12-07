@@ -43,9 +43,9 @@ export function MarketOverview({ benchmarks, flashMap }: MarketOverviewProps) {
           return (
             <div
               key={item.symbol}
-              className={`flex flex-col justify-between px-2.5 py-1.5 transition-colors duration-700 lg:px-3.5 lg:py-1.5 ${flashClass}`}
+              className={`flex flex-col justify-between px-2.5 py-1 transition-colors duration-700 lg:px-3 lg:py-1 ${flashClass}`}
             >
-              <div className="flex items-baseline justify-between gap-1">
+              <div className="flex items-baseline justify-between gap-1 leading-tight">
                 <span className="text-sm font-bold uppercase tracking-wide text-slate-600 lg:text-base">
                   {item.label}
                 </span>
@@ -55,7 +55,7 @@ export function MarketOverview({ benchmarks, flashMap }: MarketOverviewProps) {
                   {formatSignedPercent(item.dailyChangePercent)}
                 </span>
               </div>
-              <p className="pt-0.5 text-lg font-bold tabular-nums text-slate-900 lg:text-2xl">
+              <p className="text-base font-bold leading-tight tabular-nums text-slate-900 lg:text-xl">
                 {formattedValue}
               </p>
             </div>

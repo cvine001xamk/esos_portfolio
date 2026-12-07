@@ -62,9 +62,6 @@ export function UpcomingEvents() {
       </h2>
 
       <div>
-        <h3 className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-600">
-          Sijoituskerho
-        </h3>
         <ul className="divide-y divide-slate-200">
           {events.map((eventDate) => (
             <li
@@ -75,7 +72,7 @@ export function UpcomingEvents() {
                 Sijoituskerho
               </span>
               <span className="shrink-0 text-xs font-medium tabular-nums text-slate-600">
-                {DATE_FORMATTER.format(eventDate)}
+                {DATE_FORMATTER.format(eventDate)} klo 18.00
               </span>
             </li>
           ))}

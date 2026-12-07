@@ -39,7 +39,7 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
       {/* A. Announced Future Dividends */}
       <div>
         <h3 className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-600">
-          Announced Future Dividends
+          Ilmoitetut tulevat osingot
         </h3>
         {announcedDividends.length === 0 ? (
           <p className="py-1 text-xs text-slate-600">
@@ -53,8 +53,8 @@ export function DividendOverview({ dividends }: DividendOverviewProps) {
                 record.paymentDate ||
                 record.exDividendDate ||
                 record.announcementDate
-                  ? `Pay: ${formatDateShort(record.paymentDate)}`
-                  : "Date unconfirmed";
+                  ? `Maksupvm: ${formatDateShort(record.paymentDate)}`
+                  : "Päivämäärä ei saatavilla";
 
               return (
                 <li
