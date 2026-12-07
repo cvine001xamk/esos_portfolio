@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/Card";
+import { Sparkline } from "@/components/ui/Sparkline";
 import type { PortfolioAllocationSummary } from "@/types/portfolio";
 import {
   formatCurrencyAmount,
@@ -96,6 +97,12 @@ export function PortfolioAllocation({
               <th scope="col" className="px-2 pb-1 text-right font-semibold">
                 1v
               </th>
+              <th
+                scope="col"
+                className="hidden px-2 pb-1 text-right font-semibold md:table-cell"
+              >
+                1kk
+              </th>
               <th scope="col" className="pb-1 pl-2 text-right font-semibold">
                 Osuus salkusta
               </th>
@@ -167,6 +174,16 @@ export function PortfolioAllocation({
                     >
                       {formatSignedPercent(holding.yearlyChangePercent, 1)}
                     </span>
+                  </td>
+
+                  <td
+                    data-label="1kk"
+                    className="hidden px-2 py-[5px] text-right whitespace-nowrap md:table-cell"
+                  >
+                    <Sparkline
+                      points={holding.sparklinePoints}
+                      monthlyChangePercent={holding.monthlyChangePercent}
+                    />
                   </td>
 
                   <td

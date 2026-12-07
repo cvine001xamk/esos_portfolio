@@ -17,6 +17,10 @@ export interface HoldingAllocation {
   dailyChangePercent: number | null;
   /** 1-year percentage change. Null if unavailable. */
   yearlyChangePercent: number | null;
+  /** Pre-normalized SVG polyline points for 1-month sparkline. */
+  sparklinePoints?: string;
+  /** 1-month percentage change. Null if unavailable. */
+  monthlyChangePercent?: number | null;
   /** True when the holding could not be priced reliably. */
   hasMissingPrice: boolean;
 }

@@ -8,6 +8,8 @@ export interface StockQuote {
   price: number | null;
   dailyChangePercent: number | null;
   yearlyChangePercent: number | null;
+  sparklinePoints?: string;
+  monthlyChangePercent?: number | null;
   currency: string;
   timestamp: string;
   classification: DataClassification;

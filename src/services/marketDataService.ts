@@ -19,6 +19,11 @@ interface YahooChartMeta {
   regularMarketTime?: number;
 }
 
+interface YahooChartResult {
+  meta: YahooChartMeta | null;
+  closes: number[];
+}
+
 const YAHOO_BASE_URL = "https://query1.finance.yahoo.com/v8/finance/chart";
 const REQUEST_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS =
@@ -48,11 +53,11 @@ function toYahooSymbol(symbol: string): string {
   return `${symbol}.HE`;
 }
 
-async function fetchYahooChartMeta(
+async function fetchYahooChart(
   yahooSymbol: string,
-  range: "1d" | "1y" = "1d",
+  range: "1d" | "1mo" | "1y" = "1d",
   interval: "1d" | "1mo" = "1d",
-): Promise<YahooChartMeta | null> {
+): Promise<YahooChartResult> {
   try {
     const url = `${YAHOO_BASE_URL}/${encodeURIComponent(yahooSymbol)}?interval=${interval}&range=${range}`;
     const res = await fetch(url, {
@@ -60,14 +65,57 @@ async function fetchYahooChartMeta(
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       cache: "no-store",
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { meta: null, closes: [] };
     const json = (await res.json()) as {
-      chart?: { result?: Array<{ meta?: YahooChartMeta }> };
+      chart?: {
+        result?: Array<{
+          meta?: YahooChartMeta;
+          indicators?: { quote?: Array<{ close?: Array<number | null | undefined> }> };
+        }>;
+      };
     };
-    return json?.chart?.result?.[0]?.meta ?? null;
+    const result = json?.chart?.result?.[0];
+    const rawCloses = result?.indicators?.quote?.[0]?.close ?? [];
+    const closes = rawCloses.filter(
+      (v): v is number => typeof v === "number" && Number.isFinite(v),
+    );
+    return {
+      meta: result?.meta ?? null,
+      closes,
+    };
   } catch {
-    return null;
+    return { meta: null, closes: [] };
   }
+}
+
+async function fetchYahooChartMeta(
+  yahooSymbol: string,
+  range: "1d" | "1mo" | "1y" = "1d",
+  interval: "1d" | "1mo" = "1d",
+): Promise<YahooChartMeta | null> {
+  const { meta } = await fetchYahooChart(yahooSymbol, range, interval);
+  return meta;
+}
+
+function buildSparklinePoints(closes: number[]): string | undefined {
+  if (closes.length < 2) return undefined;
+  const min = Math.min(...closes);
+  const max = Math.max(...closes);
+  const range = max - min;
+  const width = 100;
+  const paddingY = 2;
+  const usableHeight = 30 - paddingY * 2;
+
+  return closes
+    .map((val, idx) => {
+      const x = (idx / (closes.length - 1)) * width;
+      const y =
+        range === 0
+          ? 15
+          : paddingY + ((max - val) / range) * usableHeight;
+      return `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
+    })
+    .join(" ");
 }
 
 async function getYearlyBasePrice(yahooSymbol: string): Promise<number | null> {
@@ -116,10 +164,10 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
 
     const nowIso = new Date(nowMs).toISOString();
 
-    const [benchmarkMetas, holdingMetas, yearlyBases] = await Promise.all([
+    const [benchmarkMetas, holdingCharts, yearlyBases] = await Promise.all([
       Promise.all(BENCHMARK_CONFIG.map((b) => fetchYahooChartMeta(b.symbol))),
       Promise.all(
-        holdings.map((h) => fetchYahooChartMeta(toYahooSymbol(h.symbol))),
+        holdings.map((h) => fetchYahooChart(toYahooSymbol(h.symbol), "1mo", "1d")),
       ),
       Promise.all(
         holdings.map((h) => getYearlyBasePrice(toYahooSymbol(h.symbol))),
@@ -152,7 +200,7 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
     let validQuoteCount = 0;
 
     holdings.forEach((holding, idx) => {
-      const meta = holdingMetas[idx];
+      const { meta, closes } = holdingCharts[idx];
       const yearBase = yearlyBases[idx];
       const price =
         typeof meta?.regularMarketPrice === "number" &&
@@ -172,11 +220,19 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
         ? new Date(meta.regularMarketTime * 1000).toISOString()
         : nowIso;
 
+      const sparklinePoints = buildSparklinePoints(closes);
+      const monthlyChangePercent =
+        closes.length >= 2
+          ? computePercentChange(closes[closes.length - 1], closes[0])
+          : null;
+
       quotes[holding.symbol] = {
         symbol: holding.symbol,
         price,
         dailyChangePercent: computePercentChange(price, prevClose),
         yearlyChangePercent: computePercentChange(price, yearBase),
+        sparklinePoints,
+        monthlyChangePercent,
         currency: meta?.currency ?? holding.currency,
         timestamp,
         classification: "delayed",

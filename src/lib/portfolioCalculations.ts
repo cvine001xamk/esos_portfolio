@@ -61,6 +61,8 @@ export function calculatePortfolioAllocation(
       allocationPercent,
       dailyChangePercent: quote?.dailyChangePercent ?? null,
       yearlyChangePercent: quote?.yearlyChangePercent ?? null,
+      sparklinePoints: quote?.sparklinePoints,
+      monthlyChangePercent: quote?.monthlyChangePercent ?? null,
       hasMissingPrice,
     };
   });
