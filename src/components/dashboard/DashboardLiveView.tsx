@@ -169,7 +169,9 @@ export function DashboardLiveView({
           <PortfolioAllocation allocation={allocation} flashMap={flashMap} />
         </div>
         <div className="flex min-w-0 flex-col gap-2.5 lg:col-span-4 lg:self-start">
-          <DividendOverview dividends={dividends} />
+          {/* Kytketään toistaiseksi osinkonäkymä pois päältä */}
+          {/* <DividendOverview dividends={dividends} /> */}
+
           <UpcomingEvents />
         </div>
       </div>
