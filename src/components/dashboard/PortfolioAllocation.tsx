@@ -95,13 +95,13 @@ export function PortfolioAllocation({
                 Tänään
               </th>
               <th scope="col" className="px-2 pb-1 text-right font-semibold">
-                1v
+                1kk
               </th>
               <th
                 scope="col"
                 className="hidden px-2 pb-1 text-right font-semibold md:table-cell"
               >
-                1kk
+                1v
               </th>
               <th scope="col" className="pb-1 pl-2 text-right font-semibold">
                 Osuus salkusta
