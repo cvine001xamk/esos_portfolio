@@ -9,6 +9,7 @@ import { MarketOverview } from "@/components/dashboard/MarketOverview";
 import { PortfolioAllocation } from "@/components/dashboard/PortfolioAllocation";
 import { DividendOverview } from "@/components/dashboard/DividendOverview";
 import { UpcomingEvents } from "@/components/dashboard/UpcomingEvents";
+import { HoldingsNewsCard } from "@/components/dashboard/HoldingsNewsCard";
 import NewsFeedBox from "./NewsFeedBox";
 
 export type FlashDirection = "up" | "down";
@@ -173,6 +174,8 @@ export function DashboardLiveView({
           {/* <DividendOverview dividends={dividends} /> */}
 
           <UpcomingEvents />
+
+          <HoldingsNewsCard />
         </div>
       </div>
     </main>

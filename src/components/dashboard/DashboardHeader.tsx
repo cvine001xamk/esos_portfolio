@@ -20,15 +20,15 @@ export function DashboardHeader({
   classification,
 }: DashboardHeaderProps) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+    <header className="flex flex-wrap items-center gap-2 justify-between border-b border-slate-200 pb-1.5">
       {/* Logo & Title */}
       <div className="flex items-center gap-2.5">
         <img
           src="/images/esoslogo.png"
           alt="Etelä-Savon Osakesäästäjät ry logo"
-          className="h-8 w-auto"
+          className="h-12 w-auto"
         />
-        <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-xl">
           Etelä-Savon Osakesäästäjät ry
         </h1>
       </div>

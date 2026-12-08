@@ -45,6 +45,35 @@
   will-change: transform;
 }
 
+@keyframes scroll-down {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.animate-scroll-down {
+  display: flex;
+  flex-direction: column;
+  animation: scroll-down 45s linear infinite;
+  will-change: transform;
+}
+
+.vertical-marquee-wrapper:hover .animate-scroll-down {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll-down {
+    animation: none;
+  }
+  .vertical-marquee-wrapper {
+    overflow-y: auto;
+  }
+}
+
 /* Container-aware responsive portfolio table */
 .portfolio-table-wrapper {
   container: portfolio-table / inline-size;
