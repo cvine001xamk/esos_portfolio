@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/Card";
+import { EVENT_OVERRIDES } from "@/data/eventOverrides";
 
 /**
  * Returns the date of the third Tuesday for a given year and 0-indexed month.
@@ -45,6 +46,13 @@ function getNextClubEvents(fromDate: Date, count = 3): Date[] {
   return events;
 }
 
+function toDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 const DATE_FORMATTER = new Intl.DateTimeFormat("fi-FI", {
   weekday: "short",
   day: "numeric",
@@ -63,19 +71,29 @@ export function UpcomingEvents() {
 
       <div>
         <ul className="divide-y divide-slate-200">
-          {events.map((eventDate) => (
-            <li
-              key={eventDate.toISOString()}
-              className="flex items-center justify-between gap-2 py-1.5 first:pt-1 last:pb-1"
-            >
-              <span className="text-sm font-semibold text-slate-900">
-                Sijoituskerho
-              </span>
-              <span className="shrink-0 text-xs font-medium tabular-nums text-slate-600">
-                {DATE_FORMATTER.format(eventDate)} klo 18.00
-              </span>
-            </li>
-          ))}
+          {events.map((eventDate) => {
+            const dateKey = toDateKey(eventDate);
+            const override = EVENT_OVERRIDES[dateKey];
+
+            return (
+              <li key={dateKey} className="py-1.5 first:pt-1 last:pb-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-slate-900">
+                    {override?.title ?? "Sijoituskerho"}
+                  </span>
+                  <span className="shrink-0 text-xs font-medium tabular-nums text-slate-600">
+                    {DATE_FORMATTER.format(eventDate)} klo{" "}
+                    {override?.time ?? "18.00"}
+                  </span>
+                </div>
+                {override?.description && (
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {override.description}
+                  </p>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </Card>
