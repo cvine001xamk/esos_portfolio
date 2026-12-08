@@ -11,12 +11,18 @@ export interface EventOverride {
 export const EVENT_OVERRIDES: Record<string, EventOverride> = {
   // Example:
   // "2026-12-15": {
-  //   description: "Pikkujoulut & vuoden 2026 katsaus",
+  //   description: "Tähän kuvausta, jos kokouksessa on jotain erityistä",
   // },
   "2026-12-15": {
     description: "Joulupuuro",
   },
   "2027-02-16": {
     description: "Vieraana Oskari Valtola",
+  },
+  "2027-03-16": {
+    description: "Kevätkokous",
+  },
+  "2027-10-19": {
+    description: "Syyskokous",
   },
 };

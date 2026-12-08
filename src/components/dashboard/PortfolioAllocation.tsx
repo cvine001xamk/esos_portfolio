@@ -12,18 +12,18 @@ interface PortfolioAllocationProps {
   flashMap?: Record<string, "up" | "down">;
 }
 
-// 10 restrained, high-contrast colors for up to 10+ holdings
+// 10 high-contrast, distinct colors alternating hue and brightness
 const BAR_COLORS = [
+  "bg-blue-600",
+  "bg-amber-500",
+  "bg-emerald-600",
+  "bg-rose-600",
+  "bg-violet-600",
+  "bg-cyan-500",
+  "bg-orange-600",
+  "bg-fuchsia-600",
+  "bg-lime-600",
   "bg-slate-800",
-  "bg-sky-700",
-  "bg-teal-700",
-  "bg-amber-600",
-  "bg-indigo-600",
-  "bg-emerald-700",
-  "bg-rose-700",
-  "bg-cyan-700",
-  "bg-violet-700",
-  "bg-stone-500",
 ];
 
 function changeTextColor(val: number | null): string {
