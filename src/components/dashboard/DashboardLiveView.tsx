@@ -143,7 +143,7 @@ export function DashboardLiveView({
       : null);
 
   return (
-    <main className="flex min-h-[calc(100dvh-1.5rem)] flex-col gap-2">
+    <main className="flex min-h-[calc(100dvh-1.5rem)] flex-col gap-2 lg:h-[calc(100dvh-1.5rem)]">
       {/* Minimal view-wide red alert strip on top only when an alert exists */}
       {alertMessage && (
         <div
@@ -165,11 +165,11 @@ export function DashboardLiveView({
       <NewsFeedBox />
 
       {/* 2–3. Two-column responsive grid */}
-      <div className="grid grid-cols-1 gap-2.5 lg:flex-1 lg:grid-cols-12 lg:items-stretch">
-        <div className="min-w-0 lg:col-span-8">
+      <div className="grid grid-cols-1 gap-2.5 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:grid-rows-1 lg:items-stretch">
+        <div className="min-w-0 lg:col-span-8 lg:min-h-0">
           <PortfolioAllocation allocation={allocation} flashMap={flashMap} />
         </div>
-        <div className="flex min-w-0 flex-col gap-2.5 lg:col-span-4 lg:self-start">
+        <div className="flex min-w-0 flex-col gap-2.5 lg:col-span-4 lg:min-h-0">
           {/* Kytketään toistaiseksi osinkonäkymä pois päältä */}
           {/* <DividendOverview dividends={dividends} /> */}
 

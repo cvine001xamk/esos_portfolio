@@ -20,7 +20,7 @@ export function DashboardHeader({
   classification,
 }: DashboardHeaderProps) {
   return (
-    <header className="flex flex-wrap items-center gap-2 justify-between border-b border-slate-200 pb-1.5">
+    <header className="flex px-8 flex-wrap items-center gap-2 justify-between border-b border-slate-200 pb-1.5">
       {/* Logo & Title */}
       <div className="flex items-center gap-2.5">
         <img

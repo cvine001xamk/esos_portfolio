@@ -13,7 +13,10 @@ const FALLBACK_HEADLINES: HoldingNewsHeadline[] = [
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
-function formatHeadlineAge(publishedAt?: string, nowMs = Date.now()): string | null {
+function formatHeadlineAge(
+  publishedAt?: string,
+  nowMs = Date.now(),
+): string | null {
   if (!publishedAt) return null;
   const publishedMs = new Date(publishedAt).getTime();
   if (Number.isNaN(publishedMs)) return null;
@@ -84,7 +87,7 @@ export function HoldingsNewsCard() {
   }, []);
 
   return (
-    <Card className="flex flex-col p-3 sm:p-3.5">
+    <Card className="flex flex-col p-3 sm:p-3.5 lg:min-h-0 lg:flex-1">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-base font-bold text-slate-900 sm:text-lg">
           Salkun uutiset
@@ -94,7 +97,7 @@ export function HoldingsNewsCard() {
 
       <div
         aria-label="Salkun yhtiöiden uutisotsikot"
-        className="vertical-marquee-wrapper relative h-56 overflow-hidden"
+        className="vertical-marquee-wrapper relative h-56 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1"
       >
         <div className="animate-scroll-down">
           {[...headlines, ...headlines].map((headline, index) => {
