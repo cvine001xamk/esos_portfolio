@@ -84,7 +84,7 @@ export function HoldingsNewsCard() {
   }, []);
 
   return (
-    <Card className="flex flex-col p-3 sm:p-3.5">
+    <Card className="flex flex-col p-3 h-full sm:p-3.5">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-base font-bold text-slate-900 sm:text-lg">
           Salkun uutiset
