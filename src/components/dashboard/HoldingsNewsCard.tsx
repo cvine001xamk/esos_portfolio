@@ -13,6 +13,33 @@ const FALLBACK_HEADLINES: HoldingNewsHeadline[] = [
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
+function formatHeadlineAge(publishedAt?: string, nowMs = Date.now()): string | null {
+  if (!publishedAt) return null;
+  const publishedMs = new Date(publishedAt).getTime();
+  if (Number.isNaN(publishedMs)) return null;
+
+  const diffSeconds = Math.max(0, Math.floor((nowMs - publishedMs) / 1000));
+  if (diffSeconds < 60) return "juuri nyt";
+
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  if (diffMinutes < 60) return `${diffMinutes} min sitten`;
+
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `${diffHours} t sitten`;
+
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 7) return `${diffDays} pv sitten`;
+
+  const diffWeeks = Math.floor(diffDays / 7);
+  if (diffDays < 30) return `${diffWeeks} vk sitten`;
+
+  const diffMonths = Math.floor(diffDays / 30);
+  if (diffDays < 365) return `${diffMonths} kk sitten`;
+
+  const diffYears = Math.floor(diffDays / 365);
+  return `${diffYears} v sitten`;
+}
+
 export function HoldingsNewsCard() {
   const [headlines, setHeadlines] =
     useState<HoldingNewsHeadline[]>(FALLBACK_HEADLINES);
@@ -70,17 +97,25 @@ export function HoldingsNewsCard() {
         className="vertical-marquee-wrapper relative h-56 overflow-hidden"
       >
         <div className="animate-scroll-down">
-          {[...headlines, ...headlines].map((headline, index) => (
-            <a
-              key={`${headline.link}-${index}`}
-              href={headline.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block border-b border-slate-200 py-2 text-sm font-medium text-slate-800 transition-colors hover:text-sky-700"
-            >
-              {headline.title}
-            </a>
-          ))}
+          {[...headlines, ...headlines].map((headline, index) => {
+            const ageLabel = formatHeadlineAge(headline.publishedAt);
+            return (
+              <a
+                key={`${headline.link}-${index}`}
+                href={headline.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-baseline justify-between gap-3 border-b border-slate-200 py-2 text-sm font-medium text-slate-800 transition-colors hover:text-sky-700"
+              >
+                <span>{headline.title}</span>
+                {ageLabel && (
+                  <span className="shrink-0 text-xs font-normal text-slate-400">
+                    {ageLabel}
+                  </span>
+                )}
+              </a>
+            );
+          })}
         </div>
       </div>
     </Card>

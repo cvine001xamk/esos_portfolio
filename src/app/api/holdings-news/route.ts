@@ -5,11 +5,13 @@ export const dynamic = "force-dynamic";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 6000;
-const MAX_HEADLINES = 25;
+const MAX_HEADLINES = 50;
+const TWO_WEEKS_MS = 14 * 24 * 60 * 60 * 1000;
 
 export interface HoldingNewsHeadline {
   title: string;
   link: string;
+  publishedAt?: string;
 }
 
 interface CachedHoldingsNews {
@@ -50,31 +52,64 @@ function stripSourceSuffix(title: string): string {
   return title;
 }
 
-function parseGoogleNewsRss(xmlText: string): HoldingNewsHeadline[] {
+function mentionsHolding(title: string): boolean {
+  const lowerTitle = title.toLowerCase();
+  return portfolio.some((h) => {
+    const nameMatch = lowerTitle.includes(h.name.toLowerCase());
+    const symbolBase = h.symbol.replace(/[-.\d]+$/, "").toLowerCase();
+    const symbolMatch =
+      symbolBase.length >= 3 &&
+      new RegExp(`\\b${symbolBase}\\b`, "i").test(title);
+    return nameMatch || symbolMatch;
+  });
+}
+
+function parseGoogleNewsRss(
+  xmlText: string,
+  nowMs: number,
+): HoldingNewsHeadline[] {
   const items = xmlText.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
   const seen = new Set<string>();
   const headlines: HoldingNewsHeadline[] = [];
+  const cutoffMs = nowMs - TWO_WEEKS_MS;
 
   for (const itemXml of items) {
     const rawTitle = extractTagValue(itemXml, "title");
     if (!rawTitle) continue;
     const title = stripSourceSuffix(rawTitle);
-    if (seen.has(title)) continue;
-    seen.add(title);
+    const normalizedTitle = title.toLowerCase();
+    if (seen.has(normalizedTitle)) continue;
 
+    const rawPubDate = extractTagValue(itemXml, "pubDate");
+    const parsedDate = rawPubDate ? new Date(rawPubDate) : null;
+    if (!parsedDate || Number.isNaN(parsedDate.getTime())) continue;
+    if (parsedDate.getTime() < cutoffMs) continue;
+
+    if (!mentionsHolding(title)) continue;
+
+    seen.add(normalizedTitle);
     const link = extractTagValue(itemXml, "link") || "https://news.google.com";
-    headlines.push({ title, link });
-    if (headlines.length >= MAX_HEADLINES) break;
+    headlines.push({
+      title,
+      link,
+      publishedAt: parsedDate.toISOString(),
+    });
   }
 
-  return headlines;
+  headlines.sort((a, b) => {
+    const aMs = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+    const bMs = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    return bMs - aMs;
+  });
+
+  return headlines.slice(0, MAX_HEADLINES);
 }
 
 function buildSearchQuery(): string {
   const terms = portfolio.map((h) =>
-    h.name.includes(" ") ? `"${h.name}"` : h.name,
+    h.name.includes(" ") || h.name.includes("-") ? `"${h.name}"` : h.name,
   );
-  return terms.join(" OR ");
+  return `(${terms.join(" OR ")}) when:14d`;
 }
 
 export async function GET() {
@@ -108,7 +143,7 @@ export async function GET() {
     }
 
     const xmlText = await res.text();
-    const headlines = parseGoogleNewsRss(xmlText);
+    const headlines = parseGoogleNewsRss(xmlText, nowMs);
     const fetchedAt = new Date().toISOString();
 
     cachedHoldingsNews = {

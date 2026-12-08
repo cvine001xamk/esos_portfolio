@@ -57,7 +57,7 @@
 .animate-scroll-down {
   display: flex;
   flex-direction: column;
-  animation: scroll-down 45s linear infinite;
+  animation: scroll-down 60s linear infinite;
   will-change: transform;
 }
 
