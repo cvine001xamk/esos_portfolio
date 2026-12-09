@@ -45,28 +45,28 @@
   will-change: transform;
 }
 
-@keyframes scroll-down {
+@keyframes scroll-up {
   0% {
-    transform: translateY(-50%);
+    transform: translateY(0%);
   }
   100% {
-    transform: translateY(0%);
+    transform: translateY(-50%);
   }
 }
 
-.animate-scroll-down {
+.animate-scroll-up {
   display: flex;
   flex-direction: column;
-  animation: scroll-down 60s linear infinite;
+  animation: scroll-up 60s linear infinite;
   will-change: transform;
 }
 
-.vertical-marquee-wrapper:hover .animate-scroll-down {
+.vertical-marquee-wrapper:hover .animate-scroll-up {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-scroll-down {
+  .animate-scroll-up {
     animation: none;
   }
   .vertical-marquee-wrapper {

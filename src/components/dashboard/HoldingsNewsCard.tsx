@@ -99,7 +99,7 @@ export function HoldingsNewsCard() {
         aria-label="Salkun yhtiöiden uutisotsikot"
         className="vertical-marquee-wrapper relative h-56 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1"
       >
-        <div className="animate-scroll-down">
+        <div className="animate-scroll-up">
           {[...headlines, ...headlines].map((headline, index) => {
             const ageLabel = formatHeadlineAge(headline.publishedAt);
             return (
