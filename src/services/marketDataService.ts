@@ -45,6 +45,7 @@ const BENCHMARK_CONFIG: Array<{
   { symbol: "^GDAXI", label: "DAX", currency: null },
   { symbol: "^GSPC", label: "S&P 500", currency: null },
   { symbol: "GC=F", label: "Gold", currency: "USD" },
+  { symbol: "CL=F", label: "Oil", currency: "USD" },
   { symbol: "BTC-USD", label: "Bitcoin", currency: "USD" },
 ];
 
@@ -70,7 +71,9 @@ async function fetchYahooChart(
       chart?: {
         result?: Array<{
           meta?: YahooChartMeta;
-          indicators?: { quote?: Array<{ close?: Array<number | null | undefined> }> };
+          indicators?: {
+            quote?: Array<{ close?: Array<number | null | undefined> }>;
+          };
         }>;
       };
     };
@@ -110,9 +113,7 @@ function buildSparklinePoints(closes: number[]): string | undefined {
     .map((val, idx) => {
       const x = (idx / (closes.length - 1)) * width;
       const y =
-        range === 0
-          ? 15
-          : paddingY + ((max - val) / range) * usableHeight;
+        range === 0 ? 15 : paddingY + ((max - val) / range) * usableHeight;
       return `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
     })
     .join(" ");
@@ -167,7 +168,9 @@ class YahooFinanceMarketDataProvider implements MarketDataProvider {
     const [benchmarkMetas, holdingCharts, yearlyBases] = await Promise.all([
       Promise.all(BENCHMARK_CONFIG.map((b) => fetchYahooChartMeta(b.symbol))),
       Promise.all(
-        holdings.map((h) => fetchYahooChart(toYahooSymbol(h.symbol), "1mo", "1d")),
+        holdings.map((h) =>
+          fetchYahooChart(toYahooSymbol(h.symbol), "1mo", "1d"),
+        ),
       ),
       Promise.all(
         holdings.map((h) => getYearlyBasePrice(toYahooSymbol(h.symbol))),
