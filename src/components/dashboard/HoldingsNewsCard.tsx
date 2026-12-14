@@ -13,13 +13,23 @@ const FALLBACK_HEADLINES: HoldingNewsHeadline[] = [
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
-const EXCLUDED_HEADLINE_SUBSTRINGS: string[] = ["nokia are", "tappara", "ilves"];
+const EXCLUDED_HEADLINE_SUBSTRINGS: string[] = [
+  "nokia are",
+  "nokia-are",
+  "bc nokia",
+  "nokian kaupun",
+  "kotivideot",
+  "tappara",
+  "ilves",
+];
 
 function isHeadlineExcluded(title: string): boolean {
   const normalizedTitle = title.toLowerCase();
   return EXCLUDED_HEADLINE_SUBSTRINGS.some((term) => {
     const normalizedTerm = term.trim().toLowerCase();
-    return normalizedTerm.length > 0 && normalizedTitle.includes(normalizedTerm);
+    return (
+      normalizedTerm.length > 0 && normalizedTitle.includes(normalizedTerm)
+    );
   });
 }
 
@@ -91,10 +101,10 @@ export function HoldingsNewsCard() {
     fetchHeadlines();
     const intervalId = setInterval(fetchHeadlines, REFRESH_INTERVAL_MS);
     const visibleHeadlines = headlines.filter(
-    (headline) => !isHeadlineExcluded(headline.title),
-  );
+      (headline) => !isHeadlineExcluded(headline.title),
+    );
 
-  return () => {
+    return () => {
       cancelled = true;
       clearInterval(intervalId);
     };
@@ -121,10 +131,10 @@ export function HoldingsNewsCard() {
           {[...visibleHeadlines, ...visibleHeadlines].map((headline, index) => {
             const ageLabel = formatHeadlineAge(headline.publishedAt);
             const visibleHeadlines = headlines.filter(
-    (headline) => !isHeadlineExcluded(headline.title),
-  );
+              (headline) => !isHeadlineExcluded(headline.title),
+            );
 
-  return (
+            return (
               <a
                 key={`${headline.link}-${index}`}
                 href={headline.link}

@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 6000;
-const MAX_HEADLINES = 50;
+const MAX_HEADLINES = 150;
 const TWO_WEEKS_MS = 14 * 24 * 60 * 60 * 1000;
 
 export interface HoldingNewsHeadline {
@@ -64,36 +64,39 @@ function mentionsHolding(title: string): boolean {
   });
 }
 
-function parseGoogleNewsRss(
-  xmlText: string,
+function parseGoogleNewsRssFeeds(
+  xmlTexts: string[],
   nowMs: number,
 ): HoldingNewsHeadline[] {
-  const items = xmlText.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
   const seen = new Set<string>();
   const headlines: HoldingNewsHeadline[] = [];
   const cutoffMs = nowMs - TWO_WEEKS_MS;
 
-  for (const itemXml of items) {
-    const rawTitle = extractTagValue(itemXml, "title");
-    if (!rawTitle) continue;
-    const title = stripSourceSuffix(rawTitle);
-    const normalizedTitle = title.toLowerCase();
-    if (seen.has(normalizedTitle)) continue;
+  for (const xmlText of xmlTexts) {
+    const items = xmlText.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
 
-    const rawPubDate = extractTagValue(itemXml, "pubDate");
-    const parsedDate = rawPubDate ? new Date(rawPubDate) : null;
-    if (!parsedDate || Number.isNaN(parsedDate.getTime())) continue;
-    if (parsedDate.getTime() < cutoffMs) continue;
+    for (const itemXml of items) {
+      const rawTitle = extractTagValue(itemXml, "title");
+      if (!rawTitle) continue;
+      const title = stripSourceSuffix(rawTitle);
+      const normalizedTitle = title.toLowerCase();
+      if (seen.has(normalizedTitle)) continue;
 
-    if (!mentionsHolding(title)) continue;
+      const rawPubDate = extractTagValue(itemXml, "pubDate");
+      const parsedDate = rawPubDate ? new Date(rawPubDate) : null;
+      if (!parsedDate || Number.isNaN(parsedDate.getTime())) continue;
+      if (parsedDate.getTime() < cutoffMs) continue;
 
-    seen.add(normalizedTitle);
-    const link = extractTagValue(itemXml, "link") || "https://news.google.com";
-    headlines.push({
-      title,
-      link,
-      publishedAt: parsedDate.toISOString(),
-    });
+      if (!mentionsHolding(title)) continue;
+
+      seen.add(normalizedTitle);
+      const link = extractTagValue(itemXml, "link") || "https://news.google.com";
+      headlines.push({
+        title,
+        link,
+        publishedAt: parsedDate.toISOString(),
+      });
+    }
   }
 
   headlines.sort((a, b) => {
@@ -105,11 +108,29 @@ function parseGoogleNewsRss(
   return headlines.slice(0, MAX_HEADLINES);
 }
 
-function buildSearchQuery(): string {
-  const terms = portfolio.map((h) =>
-    h.name.includes(" ") || h.name.includes("-") ? `"${h.name}"` : h.name,
-  );
-  return `(${terms.join(" OR ")}) when:14d`;
+function buildHoldingQuery(name: string): string {
+  const term = name.includes(" ") || name.includes("-") ? `"${name}"` : name;
+  return `${term} when:14d`;
+}
+
+async function fetchHoldingRss(name: string): Promise<string> {
+  const query = encodeURIComponent(buildHoldingQuery(name));
+  const url = `https://news.google.com/rss/search?q=${query}&hl=fi&gl=FI&ceid=FI:fi`;
+
+  const res = await fetch(url, {
+    headers: {
+      "User-Agent": "ESOS-Portfolio-Dashboard/1.0",
+      Accept: "application/rss+xml, application/xml, text/xml",
+    },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error(`Google News RSS HTTP error for ${name}: ${res.status}`);
+  }
+
+  return res.text();
 }
 
 export async function GET() {
@@ -126,24 +147,20 @@ export async function GET() {
   }
 
   try {
-    const query = encodeURIComponent(buildSearchQuery());
-    const url = `https://news.google.com/rss/search?q=${query}&hl=fi&gl=FI&ceid=FI:fi`;
+    const results = await Promise.allSettled(
+      portfolio.map((h) => fetchHoldingRss(h.name)),
+    );
+    const xmlTexts = results
+      .filter(
+        (r): r is PromiseFulfilledResult<string> => r.status === "fulfilled",
+      )
+      .map((r) => r.value);
 
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent": "ESOS-Portfolio-Dashboard/1.0",
-        Accept: "application/rss+xml, application/xml, text/xml",
-      },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      cache: "no-store",
-    });
-
-    if (!res.ok) {
-      throw new Error(`Google News RSS HTTP error: ${res.status}`);
+    if (xmlTexts.length === 0) {
+      throw new Error("All Google News RSS requests failed");
     }
 
-    const xmlText = await res.text();
-    const headlines = parseGoogleNewsRss(xmlText, nowMs);
+    const headlines = parseGoogleNewsRssFeeds(xmlTexts, nowMs);
     const fetchedAt = new Date().toISOString();
 
     cachedHoldingsNews = {

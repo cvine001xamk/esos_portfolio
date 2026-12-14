@@ -78,19 +78,21 @@ export function UpcomingEvents() {
             return (
               <li key={dateKey} className="py-1.5 first:pt-1 last:pb-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-slate-900">
-                    {override?.title ?? "Sijoituskerho"}
-                  </span>
+                  <div className="flex min-w-0 items-baseline gap-2">
+                    <span className="shrink-0 text-sm font-semibold text-slate-900">
+                      {override?.title ?? "Sijoituskerho"}
+                    </span>
+                    {override?.description && (
+                      <span className="truncate text-xs font-normal text-slate-500">
+                        {override.description}
+                      </span>
+                    )}
+                  </div>
                   <span className="shrink-0 text-xs font-medium tabular-nums text-slate-600">
                     {DATE_FORMATTER.format(eventDate)} klo{" "}
                     {override?.time ?? "18.00"}
                   </span>
                 </div>
-                {override?.description && (
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {override.description}
-                  </p>
-                )}
               </li>
             );
           })}
