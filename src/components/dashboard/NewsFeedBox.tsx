@@ -1,9 +1,34 @@
 import React, { useEffect, useState } from "react";
+import type { NewsHeadline } from "@/app/api/news/route";
 
-interface NewsHeadline {
-  title: string;
-  source: string;
-  link: string;
+function formatHeadlineAge(
+  publishedAt?: string,
+  nowMs = Date.now(),
+): string | null {
+  if (!publishedAt) return null;
+  const publishedMs = new Date(publishedAt).getTime();
+  if (Number.isNaN(publishedMs)) return null;
+
+  const diffSeconds = Math.max(0, Math.floor((nowMs - publishedMs) / 1000));
+  if (diffSeconds < 60) return "juuri nyt";
+
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  if (diffMinutes < 60) return `${diffMinutes} min sitten`;
+
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `${diffHours} t sitten`;
+
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 7) return `${diffDays} pv sitten`;
+
+  const diffWeeks = Math.floor(diffDays / 7);
+  if (diffDays < 30) return `${diffWeeks} vk sitten`;
+
+  const diffMonths = Math.floor(diffDays / 30);
+  if (diffDays < 365) return `${diffMonths} kk sitten`;
+
+  const diffYears = Math.floor(diffDays / 365);
+  return `${diffYears} v sitten`;
 }
 
 const FALLBACK_HEADLINES: NewsHeadline[] = [
@@ -74,38 +99,47 @@ const NewsFeedBox: React.FC = () => {
       <div className="marquee-wrapper w-full overflow-hidden py-0.5">
         <div className="news-marquee animate-scroll flex">
           {/* Render list twice for a seamless infinite loop */}
-          {[...headlines, ...headlines].map((headline, index) => (
-            <a
-              key={`${headline.link}-${index}`}
-              href={headline.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="news-item group mx-5 flex cursor-pointer items-center whitespace-nowrap"
-            >
-              <span className="mr-2.5 shrink-0 text-xs font-medium text-slate-100 transition duration-150 group-hover:text-sky-400 sm:text-sm">
-                {headline.title}
-              </span>
-
-              <span className="mr-2.5 shrink-0 rounded-full bg-sky-600/90 px-2 py-0.5 text-[11px] font-medium text-white">
-                {headline.source}
-              </span>
-
-              <svg
-                className="h-3 w-3 shrink-0 text-slate-400 transition duration-150 group-hover:text-sky-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
+          {[...headlines, ...headlines].map((headline, index) => {
+            const ageLabel = formatHeadlineAge(headline.publishedAt);
+            return (
+              <a
+                key={`${headline.link}-${index}`}
+                href={headline.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="news-item group mx-5 flex cursor-pointer items-center whitespace-nowrap"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M14 5l7 7m0 0l-7 7m7-7H3"
-                />
-              </svg>
-            </a>
-          ))}
+                <span className="mr-2.5 shrink-0 text-xs font-medium text-slate-100 transition duration-150 group-hover:text-sky-400 sm:text-sm">
+                  {headline.title}
+                </span>
+
+                <span className="mr-2.5 shrink-0 rounded-full bg-sky-600/90 px-2 py-0.5 text-[11px] font-medium text-white">
+                  {headline.source}
+                </span>
+
+                {ageLabel && (
+                  <span className="mr-2.5 shrink-0 text-[11px] font-normal text-slate-400">
+                    {ageLabel}
+                  </span>
+                )}
+
+                <svg
+                  className="h-3 w-3 shrink-0 text-slate-400 transition duration-150 group-hover:text-sky-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M14 5l7 7m0 0l-7 7m7-7H3"
+                  />
+                </svg>
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -11,6 +11,7 @@ export interface NewsHeadline {
   title: string;
   source: string;
   link: string;
+  publishedAt?: string;
 }
 
 interface CachedNews {
@@ -49,7 +50,12 @@ function parseYleRss(xmlText: string): NewsHeadline[] {
     const title = extractTagValue(itemXml, "title") || "Ei otsikkoa";
     const link = extractTagValue(itemXml, "link") || "https://yle.fi";
     const category = extractTagValue(itemXml, "category") || "Yle";
-    return { title, source: category, link };
+    const pubDate = extractTagValue(itemXml, "pubDate");
+    const publishedMs = pubDate ? Date.parse(pubDate) : Number.NaN;
+    const publishedAt = Number.isNaN(publishedMs)
+      ? undefined
+      : new Date(publishedMs).toISOString();
+    return { title, source: category, link, publishedAt };
   });
 }
 
