@@ -13,6 +13,16 @@ const FALLBACK_HEADLINES: HoldingNewsHeadline[] = [
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
+const EXCLUDED_HEADLINE_SUBSTRINGS: string[] = ["nokia are", "tappara", "ilves"];
+
+function isHeadlineExcluded(title: string): boolean {
+  const normalizedTitle = title.toLowerCase();
+  return EXCLUDED_HEADLINE_SUBSTRINGS.some((term) => {
+    const normalizedTerm = term.trim().toLowerCase();
+    return normalizedTerm.length > 0 && normalizedTitle.includes(normalizedTerm);
+  });
+}
+
 function formatHeadlineAge(
   publishedAt?: string,
   nowMs = Date.now(),
@@ -80,11 +90,19 @@ export function HoldingsNewsCard() {
 
     fetchHeadlines();
     const intervalId = setInterval(fetchHeadlines, REFRESH_INTERVAL_MS);
-    return () => {
+    const visibleHeadlines = headlines.filter(
+    (headline) => !isHeadlineExcluded(headline.title),
+  );
+
+  return () => {
       cancelled = true;
       clearInterval(intervalId);
     };
   }, []);
+
+  const visibleHeadlines = headlines.filter(
+    (headline) => !isHeadlineExcluded(headline.title),
+  );
 
   return (
     <Card className="flex flex-col p-3 sm:p-3.5 lg:min-h-0 lg:flex-1">
@@ -100,9 +118,13 @@ export function HoldingsNewsCard() {
         className="vertical-marquee-wrapper relative h-56 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1"
       >
         <div className="animate-scroll-up">
-          {[...headlines, ...headlines].map((headline, index) => {
+          {[...visibleHeadlines, ...visibleHeadlines].map((headline, index) => {
             const ageLabel = formatHeadlineAge(headline.publishedAt);
-            return (
+            const visibleHeadlines = headlines.filter(
+    (headline) => !isHeadlineExcluded(headline.title),
+  );
+
+  return (
               <a
                 key={`${headline.link}-${index}`}
                 href={headline.link}
